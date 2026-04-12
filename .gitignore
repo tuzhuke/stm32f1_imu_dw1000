@@ -1,0 +1,60 @@
+# OS
+Thumbs.db
+Desktop.ini
+
+# Editors
+.vscode/
+*.code-workspace
+
+# Qt
+*.pro.user
+*.qmake.stash
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+Makefile*
+object_script.*
+*.obj
+*.o
+*.ilk
+*.pdb
+*.idb
+*.tlog
+*.log
+release/
+debug/
+
+# Keil uVision
+*.uvguix.*
+*.uvoptx
+*.dep
+*.crf
+*.d
+*.bak
+JLinkLog.txt
+JLinkSettings.ini
+
+# Keil build outputs
+**/MDK-ARM/**/Listings/
+**/MDK-ARM/**/Objects/
+**/MDK-ARM/**/DebugConfig/
+**/MDK-ARM/RTE/
+**/MDK-ARM/*.htm
+**/MDK-ARM/*.map
+**/MDK-ARM/*.lnp
+**/MDK-ARM/*.axf
+**/MDK-ARM/*.hex
+**/MDK-ARM/*.bin
+**/MDK-ARM/*.lib
+**/MDK-ARM/*.iex
+**/MDK-ARM/*.sct
+**/MDK-ARM/*.build_log.htm
+**/MDK-ARM/51UWB_F1/
+**/MDK-ARM/STM32F4_UWB/
+
+# Generated logs
+**/.vscode/*.log
+
+# Archives and packaged outputs
+*.rar
+测试HEX/
