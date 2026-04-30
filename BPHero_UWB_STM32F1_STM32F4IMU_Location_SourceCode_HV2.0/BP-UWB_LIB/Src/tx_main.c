@@ -1,4 +1,4 @@
-ï»¿/* Includes ------------------------------------------------------------------*/
+/* Includes ------------------------------------------------------------------*/
 #include <stdio.h>
 #include "port.h"
 #include "deca_device_api.h"
@@ -19,16 +19,16 @@
 static unsigned char distance_seqnum = 0;
 static srd_msg_dsss *msg_f_recv ;
 /******************************************************************************************************************/
-//å®šä¹‰TAG ä¸¤ç§çŠ¶æ€
+//¶¨ÒåTAG Á½ÖÖ×´Ì¬
 #define TAG_INIT            0
 #define TAG_POLL_SENT   		1
-//è®¾å®šTAGé»˜è®¤çŠ¶æ€ä¸ºINIT
+//Éè¶¨TAGÄ¬ÈÏ×´Ì¬ÎªINIT
 char Tag_State = TAG_INIT;
 /*******************************************************************************************************************/
-//TWRè¿‡ç¨‹ä¸­ç”¨åˆ°çš„6ä¸ªæ—¶é—´æˆ³ï¼ŒRX TX NODEä¸€å…±ç”¨åˆ°6ä¸ªï¼Œè¿™é‡Œç”¨staticå®šä¹‰ï¼Œé˜²æ­¢å’Œrx_main.cå†²çª
-//ï¼ï¼ï¼TWR å®šä½åŸç†è¯´æ˜ï¼Œè¯·å‚è§51uwb.cnè§†é¢‘è®²è§£ï¼ï¼ï¼
-//è§†é¢‘1 ï¼š https://www.bilibili.com/video/BV1jt4y1y7v8/
-//è§†é¢‘2 ï¼š https://www.bilibili.com/video/BV1GT4y1J7Ky/
+//TWR¹ı³ÌÖĞÓÃµ½µÄ6¸öÊ±¼ä´Á£¬RX TX NODEÒ»¹²ÓÃµ½6¸ö£¬ÕâÀïÓÃstatic¶¨Òå£¬·ÀÖ¹ºÍrx_main.c³åÍ»
+//£¡£¡£¡TWR ¶¨Î»Ô­ÀíËµÃ÷£¬Çë²Î¼û51uwb.cnÊÓÆµ½²½â£¡£¡£¡
+//ÊÓÆµ1 £º https://www.bilibili.com/video/BV1jt4y1y7v8/
+//ÊÓÆµ2 £º https://www.bilibili.com/video/BV1GT4y1J7Ky/
 
 //static uint64 poll_rx_ts;
 //static uint64 resp_tx_ts;
@@ -37,82 +37,82 @@ char Tag_State = TAG_INIT;
 static uint64 poll_tx_ts;
 static uint64 resp_rx_ts;
 static uint64 final_tx_ts;
-static void Send_Dis_To_Anthor(void);//å‡½æ•°å£°æ˜ï¼Œå°†ä¸‰ä¸ªè·ç¦»ä¿¡æ¯å‘é€ç»™åœ°å€ä¸º0x0001çš„åŸºç«™
+static void Send_Dis_To_Anthor(void);//º¯ÊıÉùÃ÷£¬½«Èı¸ö¾àÀëĞÅÏ¢·¢ËÍ¸øµØÖ·Îª0x0001µÄ»ùÕ¾
 //anthor range
-#define SEPC_ADDRESS    0x0000   //ç‰¹æ®Šåœ°å€ï¼Œå½“å¾ªç¯åˆ°è¿™ä¸ªåœ°å€æ—¶ï¼Œå°†ä¸‰ä¸ªè·ç¦»ä¿¡æ¯å‘é€ç»™0x0001åŸºç«™
-#define DEST_BEGIN_ADDR 0x0001   //æµ‹è·åŸºç«™èµ·å§‹åœ°å€
+#define SEPC_ADDRESS    0x0000   //ÌØÊâµØÖ·£¬µ±Ñ­»·µ½Õâ¸öµØÖ·Ê±£¬½«Èı¸ö¾àÀëĞÅÏ¢·¢ËÍ¸ø0x0001»ùÕ¾
+#define DEST_BEGIN_ADDR 0x0001   //²â¾à»ùÕ¾ÆğÊ¼µØÖ·
 #define DEST_END_ADDR   DEST_BEGIN_ADDR + MAX_ANTHOR - 1 //anthro address 0x001 0x002 0x003 for 2D ,0x0001 0x0002 0x0003 0x0004 for 3D
-uint16  Dest_Address =  DEST_BEGIN_ADDR; //ç›®æ ‡åŸºç«™åœ°å€ï¼Œé»˜è®¤ä»å¼€å§‹(0x0001åŸºç«™)æ‰§è¡Œ
+uint16  Dest_Address =  DEST_BEGIN_ADDR; //Ä¿±ê»ùÕ¾µØÖ·£¬Ä¬ÈÏ´Ó¿ªÊ¼(0x0001»ùÕ¾)Ö´ĞĞ
 
 int Final_Distance[MAX_ANTHOR] = {0};//save all the distance from anthor and tag
 
-char dist_str[20] = {0};//ç”¨æ¥å­˜æ”¾LCDæ¶²æ™¶æ˜¾ç¤ºçš„å­—ç¬¦ä¸²
-unsigned long Tag_receive_poll = 0; //å…¨å±€å˜é‡æ ‡è®°æ˜¯å¦æ¥æ”¶åˆ°é”™è¯¯å¸§å¹²æ‰°
+char dist_str[20] = {0};//ÓÃÀ´´æ·ÅLCDÒº¾§ÏÔÊ¾µÄ×Ö·û´®
+unsigned long Tag_receive_poll = 0; //È«¾Ö±äÁ¿±ê¼ÇÊÇ·ñ½ÓÊÕµ½´íÎóÖ¡¸ÉÈÅ
 
 /*******************************************************************************
-* å‡½æ•°å  : Tx_Simple_Rx_Callback
-* æè¿°    : TX èŠ‚ç‚¹DW1000 ä¸­æ–­å›è°ƒå‡½æ•°
-* è¾“å…¥    : æ— 
-* è¾“å‡º    : æ— 
-* è¿”å›å€¼  : æ— 
-* è¯´æ˜    : å½“èŠ‚ç‚¹DW1000æ”¶åˆ°ä¿¡æ¯åä¼šè§¦å‘ä¸­æ–­è°ƒç”¨åˆ°è¿™ä¸ªå‡½æ•°
+* º¯ÊıÃû  : Tx_Simple_Rx_Callback
+* ÃèÊö    : TX ½ÚµãDW1000 ÖĞ¶Ï»Øµ÷º¯Êı
+* ÊäÈë    : ÎŞ
+* Êä³ö    : ÎŞ
+* ·µ»ØÖµ  : ÎŞ
+* ËµÃ÷    : µ±½ÚµãDW1000ÊÕµ½ĞÅÏ¢ºó»á´¥·¢ÖĞ¶Ïµ÷ÓÃµ½Õâ¸öº¯Êı
 *******************************************************************************/
 void Tx_Simple_Rx_Callback(void)
 {
     uint32 status_reg = 0;
     uint32 final_tx_time;
 
-    //æ¯æ¬¡è¿›å…¥æ¥æ”¶ä¸­æ–­å‡½æ•°ï¼Œå…ˆæ¸…ç†ç¼“å­˜åŒºåŸŸï¼Œå‡†å¤‡æ¥æ”¶æ•°æ®
+    //Ã¿´Î½øÈë½ÓÊÕÖĞ¶Ïº¯Êı£¬ÏÈÇåÀí»º´æÇøÓò£¬×¼±¸½ÓÊÕÊı¾İ
     for (uint32 i = 0 ; i < FRAME_LEN_MAX; i++ )
     {
         rx_buffer[i] = '\0';
     }
     dwt_enableframefilter(DWT_FF_NOTYPE_EN);//disable recevie
-    //è¯»å–UWBçŠ¶æ€å¯„å­˜å™¨
+    //¶ÁÈ¡UWB×´Ì¬¼Ä´æÆ÷
     status_reg = dwt_read32bitreg(SYS_STATUS_ID);
-    //åˆ¤æ–­æ˜¯å¦æœ‰å®Œæ•´æ•°æ®æ¥æ”¶å®Œæ¯•
+    //ÅĞ¶ÏÊÇ·ñÓĞÍêÕûÊı¾İ½ÓÊÕÍê±Ï
     if (status_reg & SYS_STATUS_RXFCG)
     {
-        //è¯»å–æ¥æ”¶åˆ°çš„æ•°æ®é•¿åº¦
+        //¶ÁÈ¡½ÓÊÕµ½µÄÊı¾İ³¤¶È
         frame_len = dwt_read32bitreg(RX_FINFO_ID) & RX_FINFO_RXFL_MASK_1023;
-        //å¦‚æœæ•°æ®é•¿åº¦å°äºæœ€å¤§å€¼ï¼Œè®¤ä¸ºæ˜¯åˆç†çš„
+        //Èç¹ûÊı¾İ³¤¶ÈĞ¡ÓÚ×î´óÖµ£¬ÈÏÎªÊÇºÏÀíµÄ
         if (frame_len <= FRAME_LEN_MAX)
         {
-            //è¯»å–æ¥æ”¶åˆ°çš„æ•°æ®
+            //¶ÁÈ¡½ÓÊÕµ½µÄÊı¾İ
             dwt_readrxdata(rx_buffer, frame_len, 0);
-            //å°†æ•°æ®å¼ºåˆ¶è½¬æ¢æˆçº¦å®šæ ¼å¼
+            //½«Êı¾İÇ¿ÖÆ×ª»»³ÉÔ¼¶¨¸ñÊ½
             msg_f_recv = (srd_msg_dsss*)rx_buffer;
-            //æå–å‘é€è¯¥æ•°æ®çš„çŸ­åœ°å€ï¼Œå¹¶èµ‹å€¼åˆ°å°†è¦å‘é€ä¿¡æ¯çš„ç›®æ ‡åœ°å€
-            //å“ªé‡Œæ¥çš„ä¿¡æ¯ï¼Œåé¢å›å¤ç»™è°
+            //ÌáÈ¡·¢ËÍ¸ÃÊı¾İµÄ¶ÌµØÖ·£¬²¢¸³Öµµ½½«Òª·¢ËÍĞÅÏ¢µÄÄ¿±êµØÖ·
+            //ÄÄÀïÀ´µÄĞÅÏ¢£¬ºóÃæ»Ø¸´¸øË­
             msg_f_send.destAddr[0] = msg_f_recv->sourceAddr[0];
             msg_f_send.destAddr[1] = msg_f_recv->sourceAddr[1];
-            //æå–sequence Num
+            //ÌáÈ¡sequence Num
             msg_f_send.seqNum = msg_f_recv->seqNum;
-            //å› ä¸ºæˆ‘ä»¬TWRäº¤äº’åªç”¨åˆ°ç¬¬ä¸€ä¸ªæ•°æ®ï¼Œæ‰€ä»¥è¿™é‡Œåªåˆ¤æ–­ç¬¬ä¸€ä¸ªæ•°æ®å°±å¯ä»¥
+            //ÒòÎªÎÒÃÇTWR½»»¥Ö»ÓÃµ½µÚÒ»¸öÊı¾İ£¬ËùÒÔÕâÀïÖ»ÅĞ¶ÏµÚÒ»¸öÊı¾İ¾Í¿ÉÒÔ
             switch(msg_f_recv->messageData[0])
             {
-            //åŸºç«™å‘é€çš„åº”ç­”ä¿¡æ¯(åŸºç«™æ”¶åˆ°æ ‡ç­¾å‘é€çš„Pollä¿¡æ¯åï¼Œä¼šç»™æ ‡ç­¾å›å¤Ackåº”ç­”ä¿¡æ¯)
+            //»ùÕ¾·¢ËÍµÄÓ¦´ğĞÅÏ¢(»ùÕ¾ÊÕµ½±êÇ©·¢ËÍµÄPollĞÅÏ¢ºó£¬»á¸ø±êÇ©»Ø¸´AckÓ¦´ğĞÅÏ¢)
             case 'A'://Poll ack message
             {
                 resp_rx_ts = get_rx_timestamp_u64();
-                //ä½¿ç”¨delayed txæ–¹å¼å‘é€å½“å‰æ—¶é—´æˆ³
+                //Ê¹ÓÃdelayed tx·½Ê½·¢ËÍµ±Ç°Ê±¼ä´Á
                 final_tx_time =   dwt_readsystimestamphi32()  + 0x17cdc00/60;//10ms/6
                 //final_tx_time =   dwt_readsystimestamphi32()  + 0x17cdc00/90; fail!!
                 dwt_setdelayedtrxtime(final_tx_time);
                 final_tx_ts = (((uint64)(final_tx_time & 0xFFFFFFFE)) << 8);
                 msg_f_send.messageData[0]='F';//Final message
-                final_msg_set_ts(&msg_f_send.messageData[FINAL_MSG_POLL_TX_TS_IDX], poll_tx_ts); //POLL ä¿¡æ¯æ—¶é—´æˆ³
-                final_msg_set_ts(&msg_f_send.messageData[FINAL_MSG_RESP_RX_TS_IDX], resp_rx_ts); //ACK  ä¿¡æ¯æ—¶é—´æˆ³
-                final_msg_set_ts(&msg_f_send.messageData[FINAL_MSG_FINAL_TX_TS_IDX], final_tx_ts);//å®šæ—¶ä¿¡æ¯æ—¶é—´æˆ³
-                //å°†æ‰€æœ‰æ—¶é—´æˆ³è¿›è¡Œæ‰“åŒ…å†™å…¥åˆ°DW1000ä¸­
+                final_msg_set_ts(&msg_f_send.messageData[FINAL_MSG_POLL_TX_TS_IDX], poll_tx_ts); //POLL ĞÅÏ¢Ê±¼ä´Á
+                final_msg_set_ts(&msg_f_send.messageData[FINAL_MSG_RESP_RX_TS_IDX], resp_rx_ts); //ACK  ĞÅÏ¢Ê±¼ä´Á
+                final_msg_set_ts(&msg_f_send.messageData[FINAL_MSG_FINAL_TX_TS_IDX], final_tx_ts);//¶¨Ê±ĞÅÏ¢Ê±¼ä´Á
+                //½«ËùÓĞÊ±¼ä´Á½øĞĞ´ò°üĞ´Èëµ½DW1000ÖĞ
                 dwt_writetxdata(25, (uint8 *)&msg_f_send, 0) ; // write the frame data
                 dwt_writetxfctrl(25, 0);
-                //å¯åŠ¨å‘é€-->ä¸ä¼šç«‹å³å®Œæˆï¼Œåˆ°å®šæ—¶å™¨è®¾å®šçš„æ—¶é—´æ‰å‘é€
+                //Æô¶¯·¢ËÍ-->²»»áÁ¢¼´Íê³É£¬µ½¶¨Ê±Æ÷Éè¶¨µÄÊ±¼ä²Å·¢ËÍ
                 dwt_starttx(DWT_START_TX_DELAYED);
 
-                //ACK ä¿¡æ¯å…¶å®ƒéƒ¨åˆ†ï¼ŒåŒ…å«äº†ä¸Šæ¬¡æµ‹è·çš„è·ç¦»ä¿¡æ¯
-                //è¿™æ ·åšçš„å¥½å¤„å¯ä»¥å‡å°‘ä¸€æ¡å•ç‹¬å‘é€è·ç¦»ä¿¡æ¯
-                //ç¬¬ä¸€æ¬¡ç³»ç»Ÿå¯åŠ¨çš„æ—¶å€™ï¼ŒåŸºç«™ç¬¬ä¸€æ¬¡å›å¤ACKçš„æ—¶å€™è¿˜æ²¡æœ‰æµ‹è·ï¼Œæ­¤æ—¶çš„è·ç¦»ä¿¡æ¯æ— æ•ˆï¼ŒåæœŸå›å¤çš„ACKä¿¡æ¯åŒ…å«äº†ä¸Šæ¬¡æµ‹è·çš„è·ç¦»ä¿¡æ¯
+                //ACK ĞÅÏ¢ÆäËü²¿·Ö£¬°üº¬ÁËÉÏ´Î²â¾àµÄ¾àÀëĞÅÏ¢
+                //ÕâÑù×öµÄºÃ´¦¿ÉÒÔ¼õÉÙÒ»Ìõµ¥¶À·¢ËÍ¾àÀëĞÅÏ¢
+                //µÚÒ»´ÎÏµÍ³Æô¶¯µÄÊ±ºò£¬»ùÕ¾µÚÒ»´Î»Ø¸´ACKµÄÊ±ºò»¹Ã»ÓĞ²â¾à£¬´ËÊ±µÄ¾àÀëĞÅÏ¢ÎŞĞ§£¬ºóÆÚ»Ø¸´µÄACKĞÅÏ¢°üº¬ÁËÉÏ´Î²â¾àµÄ¾àÀëĞÅÏ¢
                 {
                     const uint16 anchor_index = (uint16)(((msg_f_send.destAddr[1] << 8) | msg_f_send.destAddr[0]) - 1U);
                     if(anchor_index < MAX_ANTHOR)
@@ -120,10 +120,10 @@ void Tx_Simple_Rx_Callback(void)
                         Final_Distance[anchor_index] = (msg_f_recv->messageData[1] * 100 + msg_f_recv->messageData[2]);//cm
                     }
                 }
-                //ç­‰å¾…å®šæ—¶ä¿¡æ¯å‘é€å®Œæˆ
+                //µÈ´ı¶¨Ê±ĞÅÏ¢·¢ËÍÍê³É
                 while (!(dwt_read32bitreg(SYS_STATUS_ID) & SYS_STATUS_TXFRS))
                 { };
-                dwt_write32bitreg(SYS_STATUS_ID, SYS_STATUS_TXFRS);//æ¸…é™¤å‘é€å®Œæˆæ ‡å¿—
+                dwt_write32bitreg(SYS_STATUS_ID, SYS_STATUS_TXFRS);//Çå³ı·¢ËÍÍê³É±êÖ¾
             }
             break;
 
@@ -134,19 +134,19 @@ void Tx_Simple_Rx_Callback(void)
     }
     else
     {
-        if(!(status_reg & SYS_STATUS_RXRFTO))//timeoutä»¥å¤–éƒ½è®¤ä¸ºæ˜¯æ•°æ®å¸§å¹²æ‰°
-            Tag_receive_poll = 1;//æ•°æ®å¸§å¹²æ‰°
-        //æ¸…ç†æ¥æ”¶æ ‡è¯†
+        if(!(status_reg & SYS_STATUS_RXRFTO))//timeoutÒÔÍâ¶¼ÈÏÎªÊÇÊı¾İÖ¡¸ÉÈÅ
+            Tag_receive_poll = 1;//Êı¾İÖ¡¸ÉÈÅ
+        //ÇåÀí½ÓÊÕ±êÊ¶
         dwt_write32bitreg(SYS_STATUS_ID, (SYS_STATUS_RXFCG | SYS_STATUS_ALL_RX_ERR));
     }
 }
 /*******************************************************************************
-* å‡½æ•°å  : BPhero_Distance_Measure_Specail_ANTHOR
-* æè¿°    : æ ‡ç­¾å¯åŠ¨TWRæµ‹è·è¯·æ±‚ï¼ŒåŸºç«™åœ°å€ä¸ºDest_Address
-* è¾“å…¥    : æ— 
-* è¾“å‡º    : æ— 
-* è¿”å›å€¼  : æ— 
-* è¯´æ˜    : å‘é€Pollä¿¡æ¯(Pä¿¡æ¯)ç»™ç‰¹å®šåœ°å€åŸºç«™å¯åŠ¨æµ‹è·
+* º¯ÊıÃû  : BPhero_Distance_Measure_Specail_ANTHOR
+* ÃèÊö    : ±êÇ©Æô¶¯TWR²â¾àÇëÇó£¬»ùÕ¾µØÖ·ÎªDest_Address
+* ÊäÈë    : ÎŞ
+* Êä³ö    : ÎŞ
+* ·µ»ØÖµ  : ÎŞ
+* ËµÃ÷    : ·¢ËÍPollĞÅÏ¢(PĞÅÏ¢)¸øÌØ¶¨µØÖ·»ùÕ¾Æô¶¯²â¾à
 *******************************************************************************/
 void BPhero_Distance_Measure_Specail_ANTHOR(void)
 {
@@ -155,43 +155,43 @@ void BPhero_Distance_Measure_Specail_ANTHOR(void)
 
     msg_f_send.seqNum = distance_seqnum;
     msg_f_send.messageData[0]='P';//Poll message
-    //å°†è¦å‘é€çš„æ•°æ®å†™å…¥åˆ°UWBå¯„å­˜å™¨å†…
+    //½«Òª·¢ËÍµÄÊı¾İĞ´Èëµ½UWB¼Ä´æÆ÷ÄÚ
     dwt_writetxdata(12,(uint8 *)&msg_f_send, 0) ;  // write the frame data
     dwt_writetxfctrl(12, 0);
-    dwt_starttx(DWT_START_TX_IMMEDIATE);	//å¯åŠ¨å‘é€
-    while (!(dwt_read32bitreg(SYS_STATUS_ID) & SYS_STATUS_TXFRS))	//ç­‰å¾…å‘é€å®Œæˆ
+    dwt_starttx(DWT_START_TX_IMMEDIATE);	//Æô¶¯·¢ËÍ
+    while (!(dwt_read32bitreg(SYS_STATUS_ID) & SYS_STATUS_TXFRS))	//µÈ´ı·¢ËÍÍê³É
     { };
-    dwt_write32bitreg(SYS_STATUS_ID, SYS_STATUS_TXFRS);//æ¸…é™¤å‘é€å®Œæˆæ ‡å¿—
-    poll_tx_ts = get_tx_timestamp_u64();//è¯»å–å‘é€æ—¶é—´æˆ³
+    dwt_write32bitreg(SYS_STATUS_ID, SYS_STATUS_TXFRS);//Çå³ı·¢ËÍÍê³É±êÖ¾
+    poll_tx_ts = get_tx_timestamp_u64();//¶ÁÈ¡·¢ËÍÊ±¼ä´Á
 
-    //æ¸…ç©ºæ¥æ”¶ç¼“å­˜ï¼Œå¾…æ”¶åˆ°æ•°æ®æ—¶ä½¿ç”¨
+    //Çå¿Õ½ÓÊÕ»º´æ£¬´ıÊÕµ½Êı¾İÊ±Ê¹ÓÃ
     for (int i = 0 ; i < FRAME_LEN_MAX; i++ )
     {
         rx_buffer[i] = '\0';
     }
     dwt_enableframefilter(DWT_FF_DATA_EN);
-    //Step2:è®¾å®šæ¥æ”¶å»¶æ—¶ï¼Œå¦‚æœå‘é€å®Œï¼Œæ¥æ”¶èŠ‚ç‚¹æ²¡æœ‰å›å¤ï¼Œè‡ªåŠ¨é€€å‡ºæ¥æ”¶æ¨¡å—
-    //å¦‚æœä¸è®¾ç½®è¿™ä¸ªå‚æ•°ï¼Œuwbä¸€è‡´å¤„äºæ¥æ”¶æ¨¡å¼ï¼Œæ¥æ”¶æ¨¡å¼æ˜¯uwbå·¥ä½œçŠ¶æ€ä¸­æœ€è´¹ç”µçš„æ¨¡å¼ï¼Œå°½é‡é¿å…é•¿æ—¶é—´æ— ç”¨ç­‰å¾…
-    dwt_setrxtimeout(RESP_RX_TIMEOUT_UUS*10);//è®¾å®šæ¥æ”¶å»¶æ—¶å‡½æ•°
-    dwt_rxenable(0);//å¯åŠ¨æ¥æ”¶æœº
-    //sequenceæ§åˆ¶
+    //Step2:Éè¶¨½ÓÊÕÑÓÊ±£¬Èç¹û·¢ËÍÍê£¬½ÓÊÕ½ÚµãÃ»ÓĞ»Ø¸´£¬×Ô¶¯ÍË³ö½ÓÊÕÄ£¿é
+    //Èç¹û²»ÉèÖÃÕâ¸ö²ÎÊı£¬uwbÒ»ÖÂ´¦ÓÚ½ÓÊÕÄ£Ê½£¬½ÓÊÕÄ£Ê½ÊÇuwb¹¤×÷×´Ì¬ÖĞ×î·ÑµçµÄÄ£Ê½£¬¾¡Á¿±ÜÃâ³¤Ê±¼äÎŞÓÃµÈ´ı
+    dwt_setrxtimeout(RESP_RX_TIMEOUT_UUS*10);//Éè¶¨½ÓÊÕÑÓÊ±º¯Êı
+    dwt_rxenable(0);//Æô¶¯½ÓÊÕ»ú
+    //sequence¿ØÖÆ
     if(++distance_seqnum == 255)
         distance_seqnum = 0;
 }
 
 
 /*******************************************************************************
-* å‡½æ•°å  : TAG_SendOut_Messge
-* æè¿°    : æ ‡ç­¾å‘¨æœŸæ€§å¯åŠ¨æ•°æ®æ”¶å‘
-* è¾“å…¥    : æ— 
-* è¾“å‡º    : æ— 
-* è¿”å›å€¼  : æ— 
-* è¯´æ˜    : 1æ ‡ç­¾å’ŒåŸºç«™æµ‹è·
-						2æ ‡ç­¾å°†è·ç¦»ä¿¡æ¯å‘é€ç»™åŸºç«™0x0001
+* º¯ÊıÃû  : TAG_SendOut_Messge
+* ÃèÊö    : ±êÇ©ÖÜÆÚĞÔÆô¶¯Êı¾İÊÕ·¢
+* ÊäÈë    : ÎŞ
+* Êä³ö    : ÎŞ
+* ·µ»ØÖµ  : ÎŞ
+* ËµÃ÷    : 1±êÇ©ºÍ»ùÕ¾²â¾à
+						2±êÇ©½«¾àÀëĞÅÏ¢·¢ËÍ¸ø»ùÕ¾0x0001
 *******************************************************************************/
 void TAG_SendOut_Messge(void)
 {
-    if(Dest_Address == SEPC_ADDRESS)//SPEC_ADDRESS = 0ï¼Œå½“å½’é›¶åè¯´æ˜å®Œæˆä¸€ä¸ªå¾ªç¯çš„æµ‹è·ï¼Œå°†ä¸€ä¸ªå¾ªç¯é‡Œçš„è·ç¦»å‘é€ç»™åŸºç«™0x0001
+    if(Dest_Address == SEPC_ADDRESS)//SPEC_ADDRESS = 0£¬µ±¹éÁãºóËµÃ÷Íê³ÉÒ»¸öÑ­»·µÄ²â¾à£¬½«Ò»¸öÑ­»·ÀïµÄ¾àÀë·¢ËÍ¸ø»ùÕ¾0x0001
     {
         Send_Dis_To_Anthor();
     }
@@ -199,10 +199,10 @@ void TAG_SendOut_Messge(void)
     {
 				HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin); //Toggle LED
 
-        BPhero_Distance_Measure_Specail_ANTHOR();//å’Œç‰¹å®šåœ°å€åŸºç«™è¿›è¡Œæµ‹è·(ç‰¹å®šåœ°å€å³Dest_Address)
+        BPhero_Distance_Measure_Specail_ANTHOR();//ºÍÌØ¶¨µØÖ·»ùÕ¾½øĞĞ²â¾à(ÌØ¶¨µØÖ·¼´Dest_Address)
     }
     Dest_Address++;
-    if(Dest_Address == DEST_END_ADDR+1)//åœ°å€è‡ªå¢åå½’é›¶
+    if(Dest_Address == DEST_END_ADDR+1)//µØÖ·×ÔÔöºó¹éÁã
     {
         Dest_Address = SEPC_ADDRESS;
     }
@@ -210,21 +210,21 @@ void TAG_SendOut_Messge(void)
 
 /************************************************************************/
 /************************************************************************/
-/************************ä½¿ç”¨å®šæ—¶å™¨å‘¨æœŸæ€§å¯åŠ¨æµ‹è·************************/
+/************************Ê¹ÓÃ¶¨Ê±Æ÷ÖÜÆÚĞÔÆô¶¯²â¾à************************/
 /********************************BEGIN***********************************/
 /************************************************************************/
-//ç›®å‰æ—¶é—´æ§åˆ¶é¢‘ç‡ä¸å‡†ç¡®ï¼Œéœ€è¦å®é™…è°ƒè¯•æµ‹è¯•ï¼Œç„¶åè°ƒæ•´å®šæ—¶å™¨çš„åˆ†é¢‘å™¨
-#define  MAX_FREQ_HZ 2     //åˆ·æ–°é¢‘ç‡è®¾å®šå®šä½2HZï¼Œéœ€è¦ä¸3ä¸ªèŠ‚ç‚¹æµ‹è¯•2æ¬¡ï¼Œå…±è®¡éœ€è¦6æ¬¡,é—´éš”å¤§çº¦166ms
-#define  MAX_TX_Node 1    //æ ‡ç­¾ä¸ªæ•°è®¾å®šï¼Œç³»ç»Ÿä¸­æœ€å¤§æ ‡ç­¾ä¸ªæ•°
-#define  TIM_ReLoad       (int)(100000/(MAX_FREQ_HZ*MAX_ANTHOR))//å®šæ—¶å™¨reload é—´éš”ï¼Œ1å‘é€èŠ‚ç‚¹2hz reload about 166ms
-#define  TIM_Delay_Step   (int)((TIM_ReLoad)/MAX_TX_Node)     //å¤šä¸ªtxèŠ‚ç‚¹ï¼Œæ¯ä¸ªèŠ‚ç‚¹ä¹‹é—´çš„delay
+//Ä¿Ç°Ê±¼ä¿ØÖÆÆµÂÊ²»×¼È·£¬ĞèÒªÊµ¼Êµ÷ÊÔ²âÊÔ£¬È»ºóµ÷Õû¶¨Ê±Æ÷µÄ·ÖÆµÆ÷
+#define  MAX_FREQ_HZ 2     //Ë¢ĞÂÆµÂÊÉè¶¨¶¨Î»2HZ£¬ĞèÒªÓë3¸ö½Úµã²âÊÔ2´Î£¬¹²¼ÆĞèÒª6´Î,¼ä¸ô´óÔ¼166ms
+#define  MAX_TX_Node 1    //±êÇ©¸öÊıÉè¶¨£¬ÏµÍ³ÖĞ×î´ó±êÇ©¸öÊı
+#define  TIM_ReLoad       (int)(100000/(MAX_FREQ_HZ*MAX_ANTHOR))//¶¨Ê±Æ÷reload ¼ä¸ô£¬1·¢ËÍ½Úµã2hz reload about 166ms
+#define  TIM_Delay_Step   (int)((TIM_ReLoad)/MAX_TX_Node)     //¶à¸ötx½Úµã£¬Ã¿¸ö½ÚµãÖ®¼äµÄdelay
 /*******************************************************************************
-* å‡½æ•°å  : HAL_TIM_PeriodElapsedCallback
-* æè¿°    : å®šæ—¶å™¨3ä¸­æ–­å›è°ƒå‡½æ•°
-* è¾“å…¥    : æ— 
-* è¾“å‡º    : æ— 
-* è¿”å›å€¼  : æ— 
-* è¯´æ˜    : å®šæ—¶å™¨3åˆå§‹åŒ–ï¼Œé€šè¿‡reload é…ç½®å®šæ—¶å™¨å‘¨æœŸ
+* º¯ÊıÃû  : HAL_TIM_PeriodElapsedCallback
+* ÃèÊö    : ¶¨Ê±Æ÷3ÖĞ¶Ï»Øµ÷º¯Êı
+* ÊäÈë    : ÎŞ
+* Êä³ö    : ÎŞ
+* ·µ»ØÖµ  : ÎŞ
+* ËµÃ÷    : ¶¨Ê±Æ÷3³õÊ¼»¯£¬Í¨¹ıreload ÅäÖÃ¶¨Ê±Æ÷ÖÜÆÚ
 *******************************************************************************/
 #ifdef TX_NODE
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
@@ -232,7 +232,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     if(htim->Instance == UWB_TIMTER)
     {
         HAL_TIM_Base_Stop(&UWB_htim);
-        if( Tag_receive_poll ==  0)//æ²¡æœ‰å‘ç°æ•°æ®å†²çªï¼Œæ­£å¸¸å‘é€æ•°æ®
+        if( Tag_receive_poll ==  0)//Ã»ÓĞ·¢ÏÖÊı¾İ³åÍ»£¬Õı³£·¢ËÍÊı¾İ
         {
             dwt_forcetrxoff();
             TAG_SendOut_Messge();
@@ -242,7 +242,7 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
             }
             UWB_TIMTER->ARR = TIM_ReLoad;
         }
-        else//å‘ç°æ•°æ®å†²çªï¼Œéšæœºè¿›è¡Œå¾®è°ƒdelay,è°ƒæ•´ä¸‹æ¬¡å¯åŠ¨å‘é€æ—¶é—´ä»è€Œé”™å¼€å†²çª
+        else//·¢ÏÖÊı¾İ³åÍ»£¬Ëæ»ú½øĞĞÎ¢µ÷delay,µ÷ÕûÏÂ´ÎÆô¶¯·¢ËÍÊ±¼ä´Ó¶ø´í¿ª³åÍ»
         {
             HAL_TIM_Base_Stop(&UWB_htim);
             UWB_TIMTER->ARR = TIM_Delay_Step*((SHORT_ADDR%10)+1);//random delay
@@ -252,39 +252,39 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
     }
 }
 #endif
-/************************ä½¿ç”¨å®šæ—¶å™¨å‘¨æœŸæ€§å¯åŠ¨æµ‹è·************************/
+/************************Ê¹ÓÃ¶¨Ê±Æ÷ÖÜÆÚĞÔÆô¶¯²â¾à************************/
 /*********************************END***********************************/
 
 
 /************************************************************************/
 /************************************************************************/
-/************************ä½¿ç”¨å®šLCD æ˜¾ç¤ºè°ƒè¯•è·ç¦»ä¿¡æ¯***********************/
-/*********************è°ƒè¯•å®Œæ¯•å…³é—­LCDæ˜¾ç¤ºæé«˜åˆ·æ–°é¢‘ç‡*********************/
+/************************Ê¹ÓÃ¶¨LCD ÏÔÊ¾µ÷ÊÔ¾àÀëĞÅÏ¢***********************/
+/*********************µ÷ÊÔÍê±Ï¹Ø±ÕLCDÏÔÊ¾Ìá¸ßË¢ĞÂÆµÂÊ*********************/
 /********************************BEGIN***********************************/
 /************************************************************************/
 /*******************************************************************************
-* å‡½æ•°å  : LCD_Display_Distance
-* æè¿°    : æ ‡ç­¾æ¶²æ™¶æ˜¾ç¤ºè·ç¦»ä¿¡æ¯
-* è¾“å…¥    : æ— 
-* è¾“å‡º    : æ— 
-* è¿”å›å€¼  : æ— 
-* è¯´æ˜    : å¦‚æœä¸ºäº†åŠ é€Ÿæµ‹è·æˆ–è€…å®šä½ï¼Œè¯·å°†æ¶²æ™¶æ˜¾ç¤ºéƒ¨åˆ†æ³¨é‡Šæ‰
+* º¯ÊıÃû  : LCD_Display_Distance
+* ÃèÊö    : ±êÇ©Òº¾§ÏÔÊ¾¾àÀëĞÅÏ¢
+* ÊäÈë    : ÎŞ
+* Êä³ö    : ÎŞ
+* ·µ»ØÖµ  : ÎŞ
+* ËµÃ÷    : Èç¹ûÎªÁË¼ÓËÙ²â¾à»òÕß¶¨Î»£¬Çë½«Òº¾§ÏÔÊ¾²¿·Ö×¢ÊÍµô
 *******************************************************************************/
 static void LCD_Display_Distance(void)
 {
 #ifdef LCD_ENABLE
     char dist_str[16] = {0};
-    if(Final_Distance[0]>0)//æ ‡ç­¾å’ŒåŸºç«™0x0001 çš„è·ç¦»
+    if(Final_Distance[0]>0)//±êÇ©ºÍ»ùÕ¾0x0001 µÄ¾àÀë
     {
         sprintf(dist_str, "an1:%3.2fm      ", (float)Final_Distance[0]/100);
         OLED_ShowString(0, 2,dist_str);
     }
-    if(Final_Distance[1]>0)//æ ‡ç­¾å’ŒåŸºç«™0x0002 çš„è·ç¦»
+    if(Final_Distance[1]>0)//±êÇ©ºÍ»ùÕ¾0x0002 µÄ¾àÀë
     {
         sprintf(dist_str, "an2:%3.2fm      ", (float)Final_Distance[1]/100);
         OLED_ShowString(0, 4,dist_str);
     }
-    if(Final_Distance[2]>0)//æ ‡ç­¾å’ŒåŸºç«™0x0003 çš„è·ç¦»
+    if(Final_Distance[2]>0)//±êÇ©ºÍ»ùÕ¾0x0003 µÄ¾àÀë
     {
         sprintf(dist_str, "an3:%3.2fm      ", (float)Final_Distance[2]/100);
         OLED_ShowString(0, 6,dist_str);
@@ -298,17 +298,17 @@ static void LCD_Display_Distance(void)
 //distance1 anthor0 <--> TAG  cm
 //distance2 anthor1 <--> TAG  cm
 //distance3 anthor2 <--> TAG  cm
-//å°†ä¸‰ä¸ªè·ç¦»ä¿¡æ¯å‘é€ç»™åŸºç«™1--> 0x0001
-//å¦‚æœç”¨å…¶å®ƒæ— é™æ¨¡å—é€šä¿¡ï¼Œå¯ä»¥å°†è¿™ä¸‰ä¸ªè·ç¦»ä¿¡æ¯é€šè¿‡å…¶å®ƒæ— çº¿æ¨¡å—ä¼ è¾“ç»™ç”µè„‘
+//½«Èı¸ö¾àÀëĞÅÏ¢·¢ËÍ¸ø»ùÕ¾1--> 0x0001
+//Èç¹ûÓÃÆäËüÎŞÏŞÄ£¿éÍ¨ĞÅ£¬¿ÉÒÔ½«ÕâÈı¸ö¾àÀëĞÅÏ¢Í¨¹ıÆäËüÎŞÏßÄ£¿é´«Êä¸øµçÄÔ
 //**************************************************************//
 /*******************************************************************************
-* å‡½æ•°å  : Send_Dis_To_Anthor1
-* æè¿°    : æ ‡ç­¾å°†ä¸‰ä¸ªæ”¶åˆ°çš„ä¸‰ä¸ªè·ç¦»ä¿¡æ¯æ‰“åŒ…å‘é€åˆ°åŸºç«™0(åŸºç«™0çš„SHORTåœ°å€0x0001)
-* è¾“å…¥    : æ— 
-* è¾“å‡º    : æ— 
-* è¿”å›å€¼  : æ— 
-* è¯´æ˜    : 1å°†è·ç¦»ä¿¡æ¯å‘é€åˆ°0x0001åœ°å€çš„åŸºç«™
-						2é€šè¿‡æ¶²æ™¶æ˜¾ç¤º-->åªèƒ½æ˜¾ç¤ºä¸‰ä¸ªè·ç¦»ï¼Œæ¶²æ™¶æ¯è¡Œä¸€ä¸ªè·ç¦»
+* º¯ÊıÃû  : Send_Dis_To_Anthor1
+* ÃèÊö    : ±êÇ©½«Èı¸öÊÕµ½µÄÈı¸ö¾àÀëĞÅÏ¢´ò°ü·¢ËÍµ½»ùÕ¾0(»ùÕ¾0µÄSHORTµØÖ·0x0001)
+* ÊäÈë    : ÎŞ
+* Êä³ö    : ÎŞ
+* ·µ»ØÖµ  : ÎŞ
+* ËµÃ÷    : 1½«¾àÀëĞÅÏ¢·¢ËÍµ½0x0001µØÖ·µÄ»ùÕ¾
+						2Í¨¹ıÒº¾§ÏÔÊ¾-->Ö»ÄÜÏÔÊ¾Èı¸ö¾àÀë£¬Òº¾§Ã¿ĞĞÒ»¸ö¾àÀë
 *******************************************************************************/
 char	isMpu9250_moved = 0;
 
@@ -388,7 +388,7 @@ static void Send_Dis_To_Anthor(void)
     {
         uint8 len = 0;
         uint8 LOCATION_INFO_START_IDX = 1;
-        //æ•°æ®æ ¼å¼å‚è€ƒä¸‹é¢é“¾æ¥è¯´æ˜æˆ–è€…ç”¨æˆ·æ‰‹å†Œ
+        //Êı¾İ¸ñÊ½²Î¿¼ÏÂÃæÁ´½ÓËµÃ÷»òÕßÓÃ»§ÊÖ²á
         //http://51uwb.cn/forum.php?mod=viewthread&tid=73
         msg_f_send.messageData[LOCATION_INFO_START_IDX + (len++)] = 'm';
         msg_f_send.messageData[LOCATION_INFO_START_IDX + (len++)] = 'r';
@@ -435,20 +435,20 @@ static void Send_Dis_To_Anthor(void)
     dwt_starttx(DWT_START_TX_IMMEDIATE);
     while (!(dwt_read32bitreg(SYS_STATUS_ID) & SYS_STATUS_TXFRS))
     { };
-    dwt_write32bitreg(SYS_STATUS_ID, SYS_STATUS_TXFRS);//æ¸…é™¤å‘é€å®Œæˆæ ‡å¿—
+    dwt_write32bitreg(SYS_STATUS_ID, SYS_STATUS_TXFRS);//Çå³ı·¢ËÍÍê³É±êÖ¾
 
     framenum++;
-    //é€šè¿‡æ¶²æ™¶æ˜¾ç¤ºè·ç¦»ï¼Œæ¯è¡Œä¸€ä¸ªè·ç¦»
+    //Í¨¹ıÒº¾§ÏÔÊ¾¾àÀë£¬Ã¿ĞĞÒ»¸ö¾àÀë
    
 }
 /*******************************************************************************
-* å‡½æ•°å  : tx_main
-* æè¿°    : æ ‡ç­¾ä¸»å‡½æ•°
-* è¾“å…¥    : æ— 
-* è¾“å‡º    : æ— 
-* è¿”å›å€¼  : æ— 
-* è¯´æ˜    : 1ä¸»è¦é€šè¿‡æ¶²æ™¶æ˜¾ç¤ºä¿¡æ¯
-						3ä½¿ç”¨å®šæ—¶å™¨å‘¨æœŸæ€§å‘é€ä¿¡æ¯
+* º¯ÊıÃû  : tx_main
+* ÃèÊö    : ±êÇ©Ö÷º¯Êı
+* ÊäÈë    : ÎŞ
+* Êä³ö    : ÎŞ
+* ·µ»ØÖµ  : ÎŞ
+* ËµÃ÷    : 1Ö÷ÒªÍ¨¹ıÒº¾§ÏÔÊ¾ĞÅÏ¢
+						3Ê¹ÓÃ¶¨Ê±Æ÷ÖÜÆÚĞÔ·¢ËÍĞÅÏ¢
 *******************************************************************************/
 int tx_main(void)
 {
@@ -457,13 +457,12 @@ int tx_main(void)
     OLED_ShowString(0,2, "    Tx Node");
     OLED_ShowString(0,6,"  www.51uwb.cn");
 #endif
-    //å®šæ—¶å™¨å‘¨æœŸæ€§å’ŒåŸºç«™æµ‹è·,æ”¹å˜å®šæ—¶å™¨å‘¨æœŸå¯ä»¥æ”¹å˜æµ‹è·/å®šä½åˆ·æ–°é¢‘ç‡
+    //¶¨Ê±Æ÷ÖÜÆÚĞÔºÍ»ùÕ¾²â¾à,¸Ä±ä¶¨Ê±Æ÷ÖÜÆÚ¿ÉÒÔ¸Ä±ä²â¾à/¶¨Î»Ë¢ĞÂÆµÂÊ
     UWB_TIM_Init();
     HAL_TIM_Base_Start_IT(&UWB_htim);
     while(1)
     {
     }
-		return 0;
 }
 
 #ifdef  USE_FULL_ASSERT

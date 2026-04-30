@@ -1,0 +1,407 @@
+﻿<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>TWR-30 ? STM32F4 PA UWB ????????</title><style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",Arial,sans-serif;max-width:980px;margin:32px auto;padding:0 24px;line-height:1.7;color:#222;background:#fff}h1{font-size:30px;border-bottom:2px solid #222;padding-bottom:10px}h2{margin-top:36px;border-bottom:1px solid #ddd;padding-bottom:6px}h3{margin-top:24px}code{background:#f5f5f5;border:1px solid #e5e5e5;border-radius:4px;padding:1px 5px}pre{background:#f7f7f7;border:1px solid #ddd;border-radius:6px;padding:14px;overflow:auto}pre code{border:0;background:transparent;padding:0}table{border-collapse:collapse;width:100%;margin:14px 0}th,td{border:1px solid #ddd;padding:7px 9px;text-align:left}th{background:#f2f4f7}figure{margin:18px 0 26px;text-align:center}figcaption{font-size:14px;color:#666;margin-top:6px}img{display:block;margin-left:auto;margin-right:auto;max-width:50%;height:auto;border:1px solid #ddd;border-radius:4px}ul,ol{padding-left:24px}blockquote{border-left:4px solid #c9d3e5;margin:16px 0;padding:8px 14px;background:#f6f8fb;color:#334}</style></head><body>
+<h1>TWR-30 涓?STM32F4 PA UWB 瀹氫綅宸ョ▼鐢ㄦ埛鎵嬪唽</h1>
+<p>鐗堟湰锛欻V2.0</p>
+<p>閫傜敤宸ョ▼锛?code>BPHero_UWB_STM32F1_STM32F4IMU_Location_SourceCode_HV2.0</code></p>
+<p>閫傜敤纭欢锛氳摑鐐?<code>TWR-30/BP30</code> 鍩虹珯銆?code>STM32F4 PA UWB</code> 鏍囩</p>
+<blockquote><p>Markdoc 鍙戝竷璇存槑锛氭湰鏂囨。鍥剧墖浣跨敤鐩稿璺緞 <code>./images/uwb-manual/...</code>銆傞瑙堟垨閮ㄧ讲鏃讹紝璇峰皢 <code>鐢ㄦ埛鎵嬪唽.md</code> 涓?<code>images/uwb-manual</code> 鐩綍鏀惧湪鍚屼竴绾э紱濡傛灉缃戠珯瑕佹眰浣跨敤 <code>public</code> 闈欐€佺洰褰曪紝涔熷彲浠ュ皢鍚屼竴鎵瑰浘鐗囧鍒跺埌缃戠珯鐨勯潤鎬佽祫婧愮洰褰曞悗鍐嶆寜绔欑偣瑙勫垯璋冩暣璺緞銆?/p></blockquote>
+<h2>1. 绯荤粺绠€浠?/h2>
+<p>鏈伐绋嬬敤浜庢惌寤轰竴濂楀熀浜?DW1000 鐨?UWB 娴嬭窛/瀹氫綅绯荤粺銆傜郴缁熺敱澶氫釜鍩虹珯鍜岃嚦灏戜竴涓爣绛剧粍鎴愶細</p>
+<ul>
+<li>鍩虹珯锛氫娇鐢?<code>TWR-30/BP30</code>锛屽伐绋嬬洰褰曚负 <code>STM32F1_UWB</code>銆?/li>
+<li>鏍囩锛氫娇鐢?<code>STM32F4 PA UWB</code>锛屽伐绋嬬洰褰曚负 <code>STM32F4_UWB_PA</code>銆?/li>
+<li>鍏叡搴擄細DW1000 椹卞姩銆乀WR 鍗忚銆佹护娉€丱LED 绛変唬鐮佸湪 <code>BP-UWB_LIB</code>銆?/li>
+</ul>
+<p>鏍囩渚濇鍚戝涓熀绔欏彂璧峰弻杈瑰弻鍚戞祴璺濓紝瀹屾垚涓€杞悗灏嗘墍鏈夎窛绂绘墦鍖呭彂閫佺粰 <code>0x0001</code> 鍩虹珯銆?code>0x0001</code> 鍩虹珯閫氳繃涓插彛鎶婂畾浣嶆暟鎹浆鍙戠粰 PC 鎴栦笂浣嶆満銆?/p>
+<p>鏈伐绋嬪綋鍓嶉粯璁ら厤缃负锛?/p>
+<ul>
+<li>3 涓熀绔欙紝2D 瀹氫綅銆?/li>
+<li>鍩虹珯鍦板潃锛?code>0x0001</code>銆?code>0x0002</code>銆?code>0x0003</code>銆?/li>
+<li>鏍囩鍦板潃锛?code>0x0005</code>銆?/li>
+<li>UWB 淇￠亾锛欳hannel 2銆?/li>
+<li>UWB 閫熺巼锛?10 kbps銆?/li>
+<li>涓插彛锛歎SART1锛?15200锛?N1銆?/li>
+<li>鏍囩鍚敤 MPU9250 杩愬姩妫€娴嬶紝涓插彛鏁版嵁涓甫 <code>s/m</code> 杩愬姩鐘舵€併€?/li>
+</ul>
+<h2>2. 宸ョ▼鐩綍璇存槑</h2>
+<pre><code>BPHero_UWB_STM32F1_STM32F4IMU_Location_SourceCode_HV2.0
+鈹溾攢 BP-UWB_LIB
+鈹? 鈹溾攢 decadriver        DW1000 瀹樻柟搴曞眰椹卞姩
+鈹? 鈹溾攢 platform          SPI銆佸欢鏃躲€佷簰鏂ョ瓑骞冲彴閫傞厤
+鈹? 鈹溾攢 kalman            璺濈婊ゆ尝
+鈹? 鈹溾攢 OLED              OLED 鏄剧ず椹卞姩
+鈹? 鈹斺攢 Src               UWB 鍗忚銆佹祴璺濄€佸畾浣嶅簲鐢ㄥ眰
+鈹溾攢 STM32F1_UWB          TWR-30/BP30 鍩虹珯宸ョ▼
+鈹斺攢 STM32F4_UWB_PA       STM32F4 PA UWB 鏍囩宸ョ▼锛屽惈 MPU9250</code></pre>
+<p>甯哥敤鏂囦欢锛?/p>
+<ul>
+<li><code>BP-UWB_LIB/Src/bphero_uwb.h</code>锛氳鑹层€佸湴鍧€銆佸熀绔欐暟閲忋€丳ANID銆佸ぉ绾垮欢鏃堕厤缃€?/li>
+<li><code>BP-UWB_LIB/Src/tx_main.c</code>锛氭爣绛炬祴璺濊疆璇€佽窛绂绘眹鎬汇€両MU 鐘舵€佹墦鍖呫€?/li>
+<li><code>BP-UWB_LIB/Src/rx_main.c</code>锛氬熀绔欐祴璺濆搷搴斻€佽窛绂昏绠椼€佷覆鍙ｈ浆鍙戙€?/li>
+<li><code>BP-UWB_LIB/Src/bphero_uwb.c</code>锛欴W1000 鍒濆鍖栥€佷俊閬撱€侀€熺巼銆佸彂灏勫姛鐜囥€丳ANID銆?/li>
+<li><code>STM32F4_UWB_PA/Core/Src/mpu9250</code>锛歁PU9250 杞欢 I2C 涓庤繍鍔ㄦ娴嬨€?/li>
+</ul>
+<h2>3. 宸ヤ綔鍘熺悊</h2>
+<h3>3.1 TWR 娴嬭窛娴佺▼</h3>
+<p>鏍囩鍜屾瘡涓熀绔欎箣闂翠娇鐢?<code>P/A/F</code> 涓夊抚瀹屾垚涓€娆?DS-TWR 娴嬭窛锛?/p>
+<ol>
+<li>鏍囩鍚戠洰鏍囧熀绔欏彂閫?<code>P</code>锛屽嵆 Poll銆?/li>
+<li>鍩虹珯鏀跺埌 <code>P</code> 鍚庣珛鍗冲洖澶?<code>A</code>锛屽嵆 Ack/Response銆?/li>
+<li>鏍囩鏀跺埌 <code>A</code> 鍚庡畾鏃跺彂閫?<code>F</code>锛屽嵆 Final锛屽苟鎼哄甫涓変釜鏃堕棿鎴炽€?/li>
+<li>鍩虹珯鏀跺埌 <code>F</code> 鍚庤绠?TOF锛屽啀鎹㈢畻涓鸿窛绂汇€?/li>
+</ol>
+<p>鍩虹珯鍦ㄤ笅涓€娆″洖澶?<code>A</code> 鏃讹紝鎶婁笂涓€娆℃祴寰楃殑璺濈甯﹀洖缁欐爣绛俱€傛爣绛惧洜姝ゅ彲浠ラ€愪釜鏀堕泦鍚勫熀绔欒窛绂汇€?/p>
+<h3>3.2 璺濈姹囨€绘祦绋?/h3>
+<p>鏍囩涓€杞祴璺濆畬鎴愬悗锛屼細鍚?<code>0x0001</code> 鍩虹珯鍙戦€?<code>M</code> 鏁版嵁鍖呫€傝鏁版嵁鍖呭唴閮ㄦ惡甯?<code>mri</code> 瀹氫綅鏁版嵁銆?code>0x0001</code> 鍩虹珯鏀跺埌 <code>M</code> 鍚庯紝涓嶅仛瑙ｆ瀽锛岀洿鎺ラ€氳繃 <code>USART1</code> 鍙戦€佺粰 PC銆?/p>
+<p>鍥犳 PC 鎴栦笂浣嶆満鍙渶瑕佽繛鎺?<code>0x0001</code> 鍩虹珯鐨勪覆鍙ｃ€?/p>
+<h3>3.3 MPU9250 杩愬姩鐘舵€?/h3>
+<p><code>STM32F4 PA UWB</code> 鏍囩鍚敤 <code>IMU_ENABLE</code> 鍚庯紝绯荤粺浼氬垵濮嬪寲 MPU9250 骞跺紑鍚?Wake-on-Motion 杩愬姩妫€娴嬨€?/p>
+<ul>
+<li>MPU9250 瑙﹀彂涓柇鍚庯紝<code>PB15/EXTI15_10</code> 缃綅 <code>isMpu9250_moved = 1</code>銆?/li>
+<li>鏍囩涓嬩竴娆″彂閫?<code>mri</code> 姹囨€诲抚鏃讹紝杩愬姩鐘舵€佸瓧娈佃緭鍑?<code>m</code>銆?/li>
+<li>濡傛灉鏈疆娌℃湁杩愬姩涓柇锛岃繍鍔ㄧ姸鎬佸瓧娈佃緭鍑?<code>s</code>銆?/li>
+<li>姣忔杈撳嚭涓€娆?<code>m</code> 鍚庯紝鐘舵€佷細娓呴浂锛岀瓑寰呬笅涓€娆¤繍鍔ㄤ腑鏂€?/li>
+</ul>
+<h2>4. 纭欢杩炴帴</h2>
+<h3>4.0 纭欢澶栬鍙傝€?/h3>
+<p>TWR-30/BP30 妯″潡姝ｉ潰鍖呭惈 DW1000銆丼TM32F103銆丱LED銆乁WB 澶╃嚎銆乁SB/涓插彛/SWD 绛夋帴鍙ｃ€傚疄闄呬娇鐢ㄦ椂锛屽熀绔欒妭鐐归€氬父浣跨敤璇ユā鍧椼€?/p>
+<figure><img alt="TWR-30 澶栬涓庢帴鍙? src="./images/uwb-manual/bp_twr30_43.png"><figcaption>TWR-30 澶栬涓庢帴鍙?/figcaption></figure>
+<p>STM32F4 PA UWB 妯″潡闆嗘垚 STM32F4銆丏W1000銆丳A 鍔熸斁銆丮PU9250 鍔犻€熷害/IMU 浼犳劅鍣ㄣ€侀攤鐢垫睜绠＄悊涓庝笅杞芥帴鍙ｃ€傚疄闄呬娇鐢ㄦ椂锛屾爣绛捐妭鐐归€氬父浣跨敤璇ユā鍧椼€?/p>
+<figure><img alt="STM32F4 PA UWB 澶栬涓庝富瑕佸櫒浠? src="./images/uwb-manual/stm32f4_img_29.jpg"><figcaption>STM32F4 PA UWB 澶栬涓庝富瑕佸櫒浠?/figcaption></figure>
+<p>STM32F4 PA UWB 鐨勪富瑕佸紩鑴氬叧绯诲涓嬪浘锛屽叾涓?UWB 浣跨敤 SPI1锛屼覆鍙ｄ娇鐢?USART1锛孧PU9250 浣跨敤杞欢 I2C 涓庡閮ㄤ腑鏂€?/p>
+<figure><img alt="STM32F4 PA UWB 寮曡剼鍏崇郴" src="./images/uwb-manual/stm32f4_img_30.jpg"><figcaption>STM32F4 PA UWB 寮曡剼鍏崇郴</figcaption></figure>
+<h3>4.1 鍩虹珯 TWR-30/BP30</h3>
+<p>鍩虹珯浣跨敤 <code>STM32F1_UWB</code> 宸ョ▼銆備富瑕佹帴鍙ｅ涓嬶細</p>
+<table><thead><tr><th>鍔熻兘</th><th>寮曡剼/澶栬</th><th>璇存槑</th></tr></thead><tbody>
+<tr><td>DW1000 SPI</td><td>SPI1</td><td>PA5/SCK锛孭A6/MISO锛孭A7/MOSI</td></tr>
+<tr><td>DW1000 CS</td><td>PA4</td><td>杞欢鐗囬€?/td></tr>
+<tr><td>DW1000 IRQ</td><td>PB0</td><td>涓婂崌娌垮閮ㄤ腑鏂?/td></tr>
+<tr><td>DW1000 RESET</td><td>PB4</td><td>澶嶄綅鎺у埗</td></tr>
+<tr><td>涓插彛</td><td>USART1</td><td>115200锛?N1</td></tr>
+<tr><td>OLED</td><td>PB10/PB12/PB13/PB14/PB15</td><td>浠呭湪鍚敤 <code>LCD_ENABLE</code> 鏃朵娇鐢?/td></tr>
+</tbody></table>
+<p>鐢ㄤ簬涓婁綅鏈烘椂锛屽彧闇€瑕佽繛鎺ュ湴鍧€涓?<code>0x0001</code> 鐨勫熀绔欎覆鍙ｃ€傞€氬父杩炴帴锛?/p>
+<ul>
+<li>涓插彛宸ュ叿 RXD 鎺ュ熀绔?TX銆?/li>
+<li>涓插彛宸ュ叿 GND 鎺ュ熀绔?GND銆?/li>
+<li>娉㈢壒鐜囪缃负 <code>115200</code>銆?/li>
+</ul>
+<h3>4.2 STM32F4 PA UWB 鏍囩</h3>
+<p>鏍囩浣跨敤 <code>STM32F4_UWB_PA</code> 宸ョ▼銆備富瑕佹帴鍙ｅ涓嬶細</p>
+<table><thead><tr><th>鍔熻兘</th><th>寮曡剼/澶栬</th><th>璇存槑</th></tr></thead><tbody>
+<tr><td>DW1000 SPI</td><td>SPI1</td><td>PA5/SCK锛孭A6/MISO锛孭A7/MOSI</td></tr>
+<tr><td>DW1000 CS</td><td>PA4</td><td>杞欢鐗囬€?/td></tr>
+<tr><td>DW1000 IRQ</td><td>PB0</td><td>涓婂崌娌垮閮ㄤ腑鏂?/td></tr>
+<tr><td>DW1000 RESET</td><td>PB10</td><td>澶嶄綅鎺у埗</td></tr>
+<tr><td>UWB PA</td><td>PB5</td><td>鍔熸斁鎺у埗锛岄粯璁ょ疆楂?/td></tr>
+<tr><td>MPU9250 SCL</td><td>PA8</td><td>杞欢 I2C</td></tr>
+<tr><td>MPU9250 SDA</td><td>PB4</td><td>杞欢 I2C</td></tr>
+<tr><td>MPU9250 INT</td><td>PB15</td><td>杩愬姩妫€娴嬩腑鏂?/td></tr>
+<tr><td>涓插彛</td><td>USART1</td><td>PA9/TX锛孭A10/RX锛?15200</td></tr>
+<tr><td>LED</td><td>PB7/PB8</td><td>鐘舵€佹寚绀?/td></tr>
+<tr><td>Motor</td><td>PB14</td><td>棰勭暀锛岄粯璁ょ疆楂?/td></tr>
+</tbody></table>
+<p>鏍囩涓插彛涓昏鐢ㄤ簬璋冭瘯淇℃伅锛屼緥濡?<code>hello dwm1000!</code>銆?code>init pass!</code> 鍜?<code>moved!</code>銆?/p>
+<h2>5. 杞欢鐜</h2>
+<p>寤鸿浣跨敤姝ｇ増鎴栨巿鏉冪殑杞欢宸ュ叿锛?/p>
+<ul>
+<li>Keil MDK-ARM 5銆?/li>
+<li>STM32F1xx 涓?STM32F4xx Device Pack銆?/li>
+<li>ST-Link 鎴?J-Link 涓嬭浇鍣ㄣ€?/li>
+<li>涓插彛鍔╂墜鎴栦笂浣嶆満杞欢锛屾尝鐗圭巼 <code>115200</code>銆?/li>
+</ul>
+<p>鏈伐绋嬪凡鍖呭惈 <code>.uvprojx</code> 宸ョ▼鏂囦欢锛?/p>
+<ul>
+<li>鍩虹珯宸ョ▼锛?code>STM32F1_UWB/MDK-ARM/51UWB_F1.uvprojx</code></li>
+<li>鏍囩宸ョ▼锛?code>STM32F4_UWB_PA/MDK-ARM/STM32F4_UWB.uvprojx</code></li>
+</ul>
+<p>宸ョ▼鐩綍涓篃鏈夊凡鐢熸垚鐨?HEX锛?/p>
+<ul>
+<li>鍩虹珯 HEX锛?code>STM32F1_UWB/MDK-ARM/51UWB_F1/51UWB_F1.hex</code></li>
+<li>鏍囩 HEX锛?code>STM32F4_UWB_PA/MDK-ARM/STM32F4_UWB/STM32F4_UWB.hex</code></li>
+</ul>
+<p>濡傛灉鐩存帴浣跨敤 HEX锛岃纭瀹冧滑瀵瑰簲鐨勫湴鍧€鍜岃鑹查厤缃鍚堝綋鍓嶇郴缁熴€傝嫢涓嶇‘瀹氾紝寤鸿閲嶆柊缂栬瘧銆?/p>
+<h3>5.1 ST-Link Utility 瀹夎</h3>
+<p>濡傛灉浣跨敤 ST-Link 涓嬭浇鍣紝鍙畨瑁?<code>STM32 ST-LINK Utility</code> 鎴栦娇鐢?Keil 鑷甫涓嬭浇鍔熻兘銆傛棫鐗堣祫鏂欎腑鐨勫畨瑁呭寘閫氬父浣嶄簬宸ュ叿鐩綍涓嬶紝鍙屽嚮瀹夎绋嬪簭鍚庢寜鍚戝瀹屾垚瀹夎銆?/p>
+<figure><img alt="ST-Link Utility 瀹夎鏂囦欢" src="./images/uwb-manual/bp_twr30_79.png"><figcaption>ST-Link Utility 瀹夎鏂囦欢</figcaption></figure>
+<p>瀹夎杩囩▼涓€夋嫨 <code>Modify</code> 鎴栭粯璁ゅ畨瑁呴」鍗冲彲銆?/p>
+<figure><img alt="ST-Link Utility 瀹夎鍚戝" src="./images/uwb-manual/bp_twr30_70.jpg"><figcaption>ST-Link Utility 瀹夎鍚戝</figcaption></figure>
+<figure><img alt="ST-Link Utility 瀹夎缁勪欢" src="./images/uwb-manual/bp_twr30_72.png"><figcaption>ST-Link Utility 瀹夎缁勪欢</figcaption></figure>
+<p>瀹夎瀹屾垚鍚庯紝妗岄潰浼氬嚭鐜?<code>STM32 ST-LINK Utility</code> 鍥炬爣銆?/p>
+<figure><img alt="ST-Link Utility 妗岄潰鍥炬爣" src="./images/uwb-manual/bp_twr30_74.jpg" style="width:10%;max-width:10%;"><figcaption>ST-Link Utility 妗岄潰鍥炬爣</figcaption></figure>
+<h3>5.2 ST-Link 涓庝覆鍙ｉ┍鍔?/h3>
+<p>濡傛灉 ST-Link 鏃犳硶璇嗗埆锛岃鍏堝畨瑁?ST-Link V2 椹卞姩銆傝嫢浣跨敤 USB 杞?TTL 涓插彛绾匡紝璇锋牴鎹姱鐗囩被鍨嬪畨瑁呭搴旈┍鍔紝甯歌涓?CH340/CH341銆?/p>
+<figure><img alt="涓插彛椹卞姩鐩綍绀轰緥" src="./images/uwb-manual/bp_twr30_83.png"><figcaption>涓插彛椹卞姩鐩綍绀轰緥</figcaption></figure>
+<p>椹卞姩瀹夎鍚庯紝鍦?Windows 璁惧绠＄悊鍣ㄤ腑纭鍑虹幇瀵瑰簲 COM 鍙ｏ紝鍐嶅湪涓插彛鍔╂墜涓€夋嫨璇ョ鍙ｃ€?/p>
+<h3>5.3 Keil MDK 瀹夎</h3>
+<p>鎵撳紑 Keil MDK 瀹夎绋嬪簭锛屾寜榛樿姝ラ瀹夎銆傚畨瑁呭悗妗岄潰浼氬嚭鐜?<code>Keil uVision5</code> 鍥炬爣銆?/p>
+<figure><img alt="Keil uVision5 鍥炬爣" src="./images/uwb-manual/bp_twr30_90.jpg" style="width:10%;max-width:10%;"><figcaption>Keil uVision5 鍥炬爣</figcaption></figure>
+<p>濡傛灉鎵撳紑宸ョ▼鏃舵彁绀虹己灏戣姱鐗囧寘锛岃鍦?Keil Pack Installer 鎴?ST 瀹樼綉瀹夎 STM32F1xx銆丼TM32F4xx 瀵瑰簲 Device Pack銆?/p>
+<figure><img alt="瀹夎 STM32 鑺墖鍖呯ず渚? src="./images/uwb-manual/bp_twr30_138.png"><figcaption>瀹夎 STM32 鑺墖鍖呯ず渚?/figcaption></figure>
+<p>璇存槑锛氳浣跨敤姝ｇ増鎺堟潈鎴栧悎娉曡瘎浼扮増鏈€傛湰鏂囨。涓嶆彁渚涜蒋浠剁牬瑙ｃ€佺粫杩囨巿鏉冩垨鏈巿鏉冧娇鐢ㄦ楠ゃ€?/p>
+<h3>5.4 宸ョ▼鍖呯粨鏋?/h3>
+<p>鏈伐绋嬮噰鐢ㄥ叕鍏卞簱鍔犲骞冲彴宸ョ▼缁撴瀯锛?code>BP-UWB_LIB</code> 涓哄叕鍏变唬鐮侊紝<code>STM32F1_UWB</code> 涓?TWR-30/BP30 鍩虹珯宸ョ▼锛?code>STM32F4_UWB_PA</code> 涓?STM32F4 PA UWB 鏍囩宸ョ▼銆?/p>
+<figure><img alt="宸ョ▼鐩綍缁撴瀯" src="./images/uwb-manual/stm32f4_img_35.jpg"><figcaption>宸ョ▼鐩綍缁撴瀯</figcaption></figure>
+<p>鏁翠綋缁撴瀯濡備笅锛?/p>
+<figure><img alt="宸ョ▼妗嗘灦璇存槑" src="./images/uwb-manual/stm32f4_img_34.jpg"><figcaption>宸ョ▼妗嗘灦璇存槑</figcaption></figure>
+<h2>6. 缂栬瘧涓庝笅杞?/h2>
+<p>瑙掕壊鍜屽湴鍧€閰嶇疆闆嗕腑鍦?<code>BP-UWB_LIB/Src/bphero_uwb.h</code>銆?/p>
+<h3>6.1 閰嶇疆 3 涓?TWR-30 鍩虹珯</h3>
+<p>缂栬瘧鍩虹珯鏃讹紝鍙墦寮€ <code>RX_NODE</code>锛屽叧闂?<code>TX_NODE</code>锛?/p>
+<pre><code>#define RX_NODE
+//#define TX_NODE</code></pre>
+<p>2D 瀹氫綅浣跨敤 3 涓熀绔欙細</p>
+<pre><code>#define MAX_ANTHOR 3</code></pre>
+<p>鍒嗗埆缂栬瘧骞朵笅杞?3 娆★紝姣忔淇敼鍩虹珯鐭湴鍧€锛?/p>
+<pre><code>#ifdef RX_NODE
+#define SHORT_ADDR 0x0001
+#endif</code></pre>
+<pre><code>#ifdef RX_NODE
+#define SHORT_ADDR 0x0002
+#endif</code></pre>
+<pre><code>#ifdef RX_NODE
+#define SHORT_ADDR 0x0003
+#endif</code></pre>
+<p>涓嬭浇鍒板搴旂殑 3 涓?TWR-30/BP30 妯″潡銆傚湴鍧€涓?<code>0x0001</code> 鐨勫熀绔欓渶瑕佽繛鎺?PC 涓插彛锛岀敤鏉ヨ緭鍑轰笂浣嶆満鏁版嵁銆?/p>
+<p>鍩虹珯宸ョ▼鏂囦欢浣嶄簬锛?/p>
+<pre><code>STM32F1_UWB/MDK-ARM/51UWB_F1.uvprojx</code></pre>
+<figure><img alt="鎵撳紑 TWR-30 鍩虹珯宸ョ▼" src="./images/uwb-manual/bp_twr30_122.png"><figcaption>鎵撳紑 TWR-30 鍩虹珯宸ョ▼</figcaption></figure>
+<p>鍦?<code>bphero_uwb.h</code> 涓厤缃鑹层€傚熀绔欎娇鐢?<code>RX_NODE</code>锛屾爣绛句娇鐢?<code>TX_NODE</code>锛屼袱鑰呭彧鑳芥墦寮€涓€涓€?/p>
+<figure><img alt="鍩虹珯瑙掕壊閰嶇疆绀轰緥" src="./images/uwb-manual/bp_twr30_150.png"><figcaption>鍩虹珯瑙掕壊閰嶇疆绀轰緥</figcaption></figure>
+<p>鍦?Keil 涓父鐢ㄦ寜閽涓嬶細缂栬瘧銆佸叏閮ㄧ紪璇戙€佷笅杞姐€?/p>
+<figure><img alt="Keil 缂栬瘧涓嬭浇鎸夐挳" src="./images/uwb-manual/bp_twr30_155.png"><figcaption>Keil 缂栬瘧涓嬭浇鎸夐挳</figcaption></figure>
+<h3>6.2 閰嶇疆 STM32F4 PA UWB 鏍囩</h3>
+<p>缂栬瘧鏍囩鏃讹紝鍙墦寮€ <code>TX_NODE</code>锛屽叧闂?<code>RX_NODE</code>锛?/p>
+<pre><code>//#define RX_NODE
+#define TX_NODE</code></pre>
+<p>鏍囩鐭湴鍧€涓嶈鍜屽熀绔欓噸澶嶏紝榛樿鏄細</p>
+<pre><code>#ifdef TX_NODE
+#define SHORT_ADDR 0x0005
+//#define LCD_ENABLE
+#define IMU_ENABLE
+#endif</code></pre>
+<p>璇存槑锛?/p>
+<ul>
+<li><code>SHORT_ADDR</code> 鏄爣绛?ID銆傚綋鍓嶄覆鍙ｅ崗璁彧杈撳嚭浣?8 浣嶏紝寤鸿鏍囩鍦板潃浣跨敤 <code>0x0005</code>銆?code>0x0006</code> 杩欑被浣庡瓧鑺備笉閲嶅鐨勫€笺€?/li>
+<li><code>IMU_ENABLE</code> 寮€鍚?MPU9250 杩愬姩妫€娴嬨€?/li>
+<li><code>LCD_ENABLE</code> 榛樿鍏抽棴銆傚紑鍚?OLED 浼氬鍔犳樉绀哄紑閿€锛屽彲鑳介檷浣庡畾浣嶅埛鏂扮巼銆?/li>
+</ul>
+<p>鐒跺悗鎵撳紑骞剁紪璇戯細</p>
+<pre><code>STM32F4_UWB_PA/MDK-ARM/STM32F4_UWB.uvprojx</code></pre>
+<figure><img alt="鎵撳紑 STM32F4 PA 鏍囩宸ョ▼" src="./images/uwb-manual/stm32f4_img_39.jpg"><figcaption>鎵撳紑 STM32F4 PA 鏍囩宸ョ▼</figcaption></figure>
+<p>鏍囩宸ョ▼涓墦寮€ <code>TX_NODE</code>锛屽叧闂?<code>RX_NODE</code>銆傚鏋滆鍦ㄦ爣绛剧鍚敤 OLED锛屽彲鎵撳紑 <code>LCD_ENABLE</code>锛涘綋鍓嶅缓璁繚鎸佸叧闂互鎻愰珮鍒锋柊鐜囥€?/p>
+<figure><img alt="鏍囩瑙掕壊閰嶇疆绀轰緥" src="./images/uwb-manual/stm32f4_img_41.jpg"><figcaption>鏍囩瑙掕壊閰嶇疆绀轰緥</figcaption></figure>
+<p>缂栬瘧鎴愬姛鍚庯紝灏嗙▼搴忎笅杞藉埌 <code>STM32F4 PA UWB</code> 鏍囩銆?/p>
+<h3>6.3 閰嶇疆 4 鍩虹珯 3D 鎴栧啑浣欏畾浣?/h3>
+<p>濡傛灉闇€瑕?4 涓熀绔欙紝灏嗭細</p>
+<pre><code>#define MAX_ANTHOR 4</code></pre>
+<p>鐒跺悗澧炲姞绗?4 涓熀绔欙細</p>
+<pre><code>#define SHORT_ADDR 0x0004</code></pre>
+<p>鏍囩浼氳疆璇?<code>0x0001</code> 鍒?<code>0x0004</code>锛屽苟鍦?<code>mri</code> 甯т腑杈撳嚭绗?4 璺窛绂汇€?/p>
+<h3>6.4 浣跨敤 ST-Link Utility 涓嬭浇 HEX</h3>
+<p>濡傛灉涓嶆兂閲嶆柊缂栬瘧锛屼篃鍙互浣跨敤宸茬敓鎴愮殑 HEX 涓嬭浇銆傛墦寮€ ST-Link Utility锛岃繛鎺ョ洰鏍囨澘鍚庨€夋嫨 <code>Target -&gt; Program &amp; Verify</code>锛屾祻瑙堥€夋嫨瀵瑰簲 HEX 鏂囦欢锛岀劧鍚庣偣鍑?<code>Start</code>銆?/p>
+<figure><img alt="ST-Link Utility 涓嬭浇 HEX" src="./images/uwb-manual/bp_twr30_304.png"><figcaption>ST-Link Utility 涓嬭浇 HEX</figcaption></figure>
+<p>HEX 璺緞锛?/p>
+<pre><code>STM32F1_UWB/MDK-ARM/51UWB_F1/51UWB_F1.hex
+STM32F4_UWB_PA/MDK-ARM/STM32F4_UWB/STM32F4_UWB.hex</code></pre>
+<p>娉ㄦ剰锛氱洿鎺ヤ笅杞界幇鏈?HEX 鏃讹紝鍦板潃鍜岃鑹插氨鏄敓鎴?HEX 鏃剁殑閰嶇疆銆傚鏋滆淇敼鍩虹珯鍦板潃銆佹爣绛惧湴鍧€銆佸熀绔欐暟閲忔垨鏄惁鍚敤 IMU锛岃閲嶆柊缂栬瘧鐢熸垚 HEX銆?/p>
+<h2>7. 涓婄數妫€鏌?/h2>
+<h3>7.1 鍩虹珯</h3>
+<ol>
+<li>涓嬭浇瀵瑰簲鍦板潃鐨勫熀绔欑▼搴忋€?/li>
+<li>缁欏熀绔欎緵鐢点€?/li>
+<li>杩炴帴涓插彛鍚庡浣嶏紝姝ｅ父浼氱湅鍒扮被浼硷細</li>
+</ol>
+<pre><code>hello dwm1000!
+init pass!</code></pre>
+<p>濡傛灉 <code>DW1000</code> 鍒濆鍖栧け璐ワ紝涓插彛鍙兘杈撳嚭锛?/p>
+<pre><code>dwm1000 init fail!</code></pre>
+<p>姝ゆ椂浼樺厛妫€鏌ヤ緵鐢点€丼PI銆丆S銆丷ESET銆両RQ銆佹ā鍧楃剨鎺ュ拰涓嬭浇鐨勫伐绋嬫槸鍚﹀尮閰嶇‖浠躲€?/p>
+<h3>7.2 鏍囩</h3>
+<ol>
+<li>涓嬭浇鏍囩绋嬪簭銆?/li>
+<li>缁欐爣绛句緵鐢点€?/li>
+<li>鏍囩涓插彛姝ｅ父浼氳緭鍑猴細</li>
+</ol>
+<pre><code>hello dwm1000!
+init pass!</code></pre>
+<p>绉诲姩鏍囩鏃讹紝濡傛灉 MPU9250 涓柇姝ｅ父锛屼覆鍙ｄ細杈撳嚭锛?/p>
+<pre><code>moved!</code></pre>
+<p>璇ヤ俊鎭槸璋冭瘯杈撳嚭锛屼笉鏄粰涓婁綅鏈虹殑瀹氫綅甯с€?/p>
+<h3>7.3 涓插彛鍔╂墜鏌ョ湅鍒濆鍖栦俊鎭?/h3>
+<p>鍙娇鐢ㄤ覆鍙ｅ姪鎵嬫煡鐪嬫ā鍧楀垵濮嬪寲淇℃伅銆備覆鍙ｅ弬鏁颁负 <code>115200, 8N1</code>銆?/p>
+<figure><img alt="涓插彛鍔╂墜鐩綍绀轰緥" src="./images/uwb-manual/bp_twr30_190.png"><figcaption>涓插彛鍔╂墜鐩綍绀轰緥</figcaption></figure>
+<p>鎵撳紑涓插彛鍔╂墜鍚庨€夋嫨姝ｇ‘ COM 鍙ｏ紝骞惰缃尝鐗圭巼 <code>115200</code>銆?/p>
+<figure><img alt="涓插彛鍔╂墜鍙傛暟璁剧疆" src="./images/uwb-manual/bp_twr30_195.png"><figcaption>涓插彛鍔╂墜鍙傛暟璁剧疆</figcaption></figure>
+<p>鍩虹珯鎴栨爣绛惧浣嶅悗锛屽鏋?DW1000 鍒濆鍖栨甯革紝浼氱湅鍒?<code>hello dwm1000!</code> 鍜?<code>init pass!</code>銆?/p>
+<figure><img alt="涓插彛鍒濆鍖栦俊鎭ず渚? src="./images/uwb-manual/bp_twr30_216.jpg"><figcaption>涓插彛鍒濆鍖栦俊鎭ず渚?/figcaption></figure>
+<h2>8. 涓插彛杈撳嚭鍗忚</h2>
+<p>PC 鍙渶瑕佽鍙?<code>0x0001</code> 鍩虹珯鐨?USART1銆備覆鍙ｅ弬鏁帮細</p>
+<pre><code>115200, 8 data bits, no parity, 1 stop bit</code></pre>
+<p><code>0x0001</code> 鍩虹珯杞彂鐨勫畾浣嶆暟鎹负 18 瀛楄妭銆傚綋鍓嶄唬鐮佸彂閫佸唴瀹瑰涓嬶細</p>
+<table><thead><tr><th>瀛楄妭搴忓彿</th><th>瀛楁</th><th>璇存槑</th></tr></thead><tbody>
+<tr><td>0</td><td><code>m</code></td><td>甯уご 1</td></tr>
+<tr><td>1</td><td><code>r</code></td><td>甯уご 2</td></tr>
+<tr><td>2</td><td><code>i</code></td><td>甯уご 3</td></tr>
+<tr><td>3</td><td><code>0x02</code></td><td>鍗忚鐗堟湰</td></tr>
+<tr><td>4</td><td><code>TAG_ID</code></td><td>鏍囩 ID锛屾潵鑷?<code>SHORT_ADDR</code> 浣?8 浣?/td></tr>
+<tr><td>5</td><td><code>Frame_L</code></td><td>甯у簭鍙蜂綆瀛楄妭</td></tr>
+<tr><td>6</td><td><code>Frame_H</code></td><td>甯у簭鍙烽珮瀛楄妭</td></tr>
+<tr><td>7</td><td><code>Dis0_L</code></td><td>鍩虹珯 <code>0x0001</code> 璺濈浣庡瓧鑺?/td></tr>
+<tr><td>8</td><td><code>Dis0_H</code></td><td>鍩虹珯 <code>0x0001</code> 璺濈楂樺瓧鑺?/td></tr>
+<tr><td>9</td><td><code>Dis1_L</code></td><td>鍩虹珯 <code>0x0002</code> 璺濈浣庡瓧鑺?/td></tr>
+<tr><td>10</td><td><code>Dis1_H</code></td><td>鍩虹珯 <code>0x0002</code> 璺濈楂樺瓧鑺?/td></tr>
+<tr><td>11</td><td><code>Dis2_L</code></td><td>鍩虹珯 <code>0x0003</code> 璺濈浣庡瓧鑺?/td></tr>
+<tr><td>12</td><td><code>Dis2_H</code></td><td>鍩虹珯 <code>0x0003</code> 璺濈楂樺瓧鑺?/td></tr>
+<tr><td>13</td><td><code>Dis3_L</code></td><td>4 鍩虹珯鏃朵负绗?4 璺紱3 鍩虹珯鏃堕噸澶嶇 1 璺?/td></tr>
+<tr><td>14</td><td><code>Dis3_H</code></td><td>4 鍩虹珯鏃朵负绗?4 璺紱3 鍩虹珯鏃堕噸澶嶇 1 璺?/td></tr>
+<tr><td>15</td><td><code>s/m</code></td><td><code>s</code> 琛ㄧず闈欐锛?code>m</code> 琛ㄧず杩愬姩</td></tr>
+<tr><td>16</td><td><code>0x0A</code></td><td>鎹㈣ LF</td></tr>
+<tr><td>17</td><td><code>0x0D</code></td><td>鍥炶溅 CR</td></tr>
+</tbody></table>
+<p>璺濈鍗曚綅鏄帢绫筹紝浣庡瓧鑺傚湪鍓嶏紝楂樺瓧鑺傚湪鍚庛€備緥濡傦細</p>
+<pre><code>distance_cm = Dis_L + (Dis_H &lt;&lt; 8)</code></pre>
+<p>濡傛灉鏌愪竴璺窛绂绘棤鏁堬紝鏍囩浼氳緭鍑?<code>0xFFFF</code>銆?/p>
+<p>娉ㄦ剰锛氬綋鍓嶆簮鐮佺粨灏鹃『搴忔槸 <code>\n\r</code>锛屼笉鏄父瑙佺殑 <code>\r\n</code>銆傚鏋滀笂浣嶆満鎸夎瑙ｆ瀽寮傚父锛屽彲浠ュ吋瀹逛袱绉嶇粨灏撅紝鎴栧湪 <code>tx_main.c</code> 涓皟鏁寸粨灏鹃『搴忋€?/p>
+<p>涓插彛鍗佸叚杩涘埗鏄剧ず鏃讹紝鍙互鐪嬪埌杩炵画鐨勫畾浣嶅抚銆傝В鏋愭椂浠?<code>m r i</code> 涓夊瓧鑺備綔涓哄抚澶淬€?/p>
+<figure><img alt="涓插彛鍗佸叚杩涘埗瀹氫綅鏁版嵁绀轰緥" src="./images/uwb-manual/bp_twr30_221.jpg"><figcaption>涓插彛鍗佸叚杩涘埗瀹氫綅鏁版嵁绀轰緥</figcaption></figure>
+<h2>9. 鍩虹珯鎽嗘斁</h2>
+<h3>9.1 3 鍩虹珯 2D 瀹氫綅</h3>
+<p>3 涓熀绔欏簲鏀惧湪鍚屼竴姘村钩闈紝寤鸿楂樺害涓€鑷淬€佹棤閬尅銆傛帹鑽愭憜鏀撅細</p>
+<ul>
+<li>鍩虹珯 <code>0x0001</code>锛氬潗鏍?<code>(0, 0)</code></li>
+<li>鍩虹珯 <code>0x0002</code>锛氭斁鍦?X 杞达紝渚嬪 <code>(5, 0)</code></li>
+<li>鍩虹珯 <code>0x0003</code>锛氭斁鍦ㄥ钩闈笂鏂癸紝渚嬪 <code>(0, 5)</code> 鎴?<code>(5, 8)</code></li>
+</ul>
+<p>鏍囩娲诲姩鍖哄煙灏介噺浣嶄簬 3 涓熀绔欏洿鎴愮殑鍖哄煙鍐呴儴銆備笉瑕佽鏍囩闀挎湡澶勫湪涓夎褰㈠渚э紝鍚﹀垯鍑犱綍瑙ｇ畻璇樊浼氭槑鏄惧彉澶с€?/p>
+<p>3 鍩虹珯 2D 瀹氫綅鎺ㄨ崘鎽嗘斁濡備笅鍥俱€傚熀绔?0 鍗冲湴鍧€ <code>0x0001</code>锛屽熀绔?1 鍗?<code>0x0002</code>锛屽熀绔?2 鍗?<code>0x0003</code>銆?/p>
+<figure><img alt="3 鍩虹珯 2D 鍧愭爣鎽嗘斁" src="./images/uwb-manual/bp_twr30_226.png"><figcaption>3 鍩虹珯 2D 鍧愭爣鎽嗘斁</figcaption></figure>
+<h3>9.2 4 鍩虹珯</h3>
+<p>4 鍩虹珯鍙敤浜?3D 鎴栨彁楂樺啑浣欏害銆傚缓璁熀绔欏舰鎴愮煩褰㈡垨绌洪棿缁撴瀯锛?/p>
+<ul>
+<li>2D 鍐椾綑锛? 涓熀绔欏悓楂橈紝鍥存垚鐭╁舰銆?/li>
+<li>3D锛氳嚦灏戞湁涓€涓熀绔欎笌鍏朵粬鍩虹珯瀛樺湪鏄庢樉楂樺害宸€?/li>
+</ul>
+<p>4 鍩虹珯鎴?3D 瀹氫綅鎽嗘斁鏃讹紝闇€瑕佷繚璇佷笂浣嶆満涓殑鍧愭爣銆侀珮搴︿笌瀹為檯娴嬮噺涓€鑷淬€?/p>
+<figure><img alt="4 鍩虹珯/3D 鎽嗘斁绀烘剰" src="./images/uwb-manual/bp_twr30_23.png"><figcaption>4 鍩虹珯/3D 鎽嗘斁绀烘剰</figcaption></figure>
+<h3>9.3 鎽嗘斁娉ㄦ剰浜嬮」</h3>
+<ul>
+<li>鍩虹珯涓庢爣绛句箣闂村敖閲忎繚鎸佽璺濓紝閬垮厤閲戝睘銆佸浣撱€佷汉浣撻伄鎸°€?/li>
+<li>妯″潡涔嬮棿涓嶈璐村緱澶繎锛屽缓璁嚦灏戝ぇ浜?20 cm銆?/li>
+<li>鍩虹珯鍧愭爣蹇呴』涓庝笂浣嶆満濉啓涓€鑷淬€?/li>
+<li>鍩虹珯澶╃嚎鏈濆悜鍜屽畨瑁呴珮搴﹀敖閲忎竴鑷淬€?/li>
+<li>澶氬绯荤粺鍚屾椂宸ヤ綔鏃讹紝搴斾慨鏀?<code>NET_PANID</code>锛岄伩鍏嶄簰鐩稿共鎵般€?/li>
+</ul>
+<p>妯″潡涓婄數鍜屾憜鏀炬椂锛屽簲灏介噺淇濇寔澶╃嚎鏈濆悜涓€鑷达紝閬垮厤璁╃數婧愮嚎銆侀噾灞炴敮鏋舵垨浜轰綋闀挎椂闂撮伄鎸?UWB 澶╃嚎銆?/p>
+<figure><img alt="妯″潡涓婄數涓庤繛鎺ョず渚? src="./images/uwb-manual/bp_twr30_205.png"><figcaption>妯″潡涓婄數涓庤繛鎺ョず渚?/figcaption></figure>
+<h2>10. 瀹氫綅鍒锋柊鐜?/h2>
+<p>鏍囩瀹氭椂鍣ㄥ懆鏈熷湪 <code>BP-UWB_LIB/Src/tx_main.c</code> 涓厤缃細</p>
+<pre><code>#define MAX_FREQ_HZ 2
+#define MAX_TX_Node 1</code></pre>
+<p>褰撳墠鍚箟锛?/p>
+<ul>
+<li><code>MAX_FREQ_HZ = 2</code>锛氱洰鏍囧畾浣嶅埛鏂扮巼绾?2 Hz銆?/li>
+<li><code>MAX_ANTHOR = 3</code>锛氫竴杞娴?3 涓熀绔欍€?/li>
+<li>鏍囩杩樹細棰濆鍙戦€佷竴娆?<code>M</code> 姹囨€诲抚銆?/li>
+</ul>
+<p>濡傛灉瑕佹彁楂樺埛鏂扮巼锛屽彲閫傚綋澧炲ぇ <code>MAX_FREQ_HZ</code>锛屼絾闇€瑕佸悓鏃跺叧娉ㄤ涪鍖呫€佷覆鍙ｈ緭鍑恒€佷笂浣嶆満澶勭悊閫熷害鍜屽鏍囩鍐茬獊銆?/p>
+<p>澶氭爣绛炬椂锛屽簲缁欎笉鍚屾爣绛捐缃笉鍚?<code>SHORT_ADDR</code>銆傚綋鍓嶄唬鐮侀€氳繃妫€娴嬪共鎵板悗闅忔満寰皟涓嬩竴娆″彂閫佹椂闂达紝闄嶄綆鍐茬獊姒傜巼銆?/p>
+<h2>11. 澶╃嚎寤舵椂鏍″噯</h2>
+<p>濡傛灉瀹為檯璺濈鍜屾祴閲忚窛绂诲瓨鍦ㄧǔ瀹氬亸宸紝鍙互璋冩暣 <code>RX_ANT_DLY</code>銆?/p>
+<p>閰嶇疆浣嶇疆锛?/p>
+<pre><code>#ifndef RX_ANT_DLY
+#define RX_ANT_DLY 32900
+#endif</code></pre>
+<p>寤鸿娴佺▼锛?/p>
+<ol>
+<li>灏嗘爣绛惧拰鏌愪釜鍩虹珯鍥哄畾鍦ㄥ凡鐭ヨ窛绂伙紝渚嬪 2 m 鎴?5 m銆?/li>
+<li>淇濇寔瑙嗚窛鏃犻伄鎸°€?/li>
+<li>璇诲彇绋冲畾鍚庣殑涓插彛璺濈銆?/li>
+<li>濡傛灉娴嬮噺鍊兼暣浣撳亸澶ф垨鍋忓皬锛屽井璋?<code>RX_ANT_DLY</code>銆?/li>
+<li>閲嶆柊缂栬瘧涓嬭浇锛屽啀澶嶆祴銆?/li>
+</ol>
+<p>褰撳墠宸ョ▼涓?<code>TX_ANT_DLY</code> 榛樿涓?<code>0</code>锛屼富瑕侀€氳繃 <code>RX_ANT_DLY</code> 淇銆?/p>
+<h2>12. 甯歌闂</h2>
+<h3>12.1 涓插彛娌℃湁瀹氫綅鏁版嵁</h3>
+<p>妫€鏌ワ細</p>
+<ul>
+<li>PC 鏄惁杩炴帴鐨勬槸 <code>0x0001</code> 鍩虹珯锛岃€屼笉鏄爣绛炬垨鍏朵粬鍩虹珯銆?/li>
+<li>涓插彛鏄惁涓?USART1锛屾尝鐗圭巼鏄惁涓?<code>115200</code>銆?/li>
+<li>鍩虹珯 <code>0x0001</code> 鏄惁姝ｅ父涓婄數骞跺垵濮嬪寲鎴愬姛銆?/li>
+<li>鏍囩鏄惁姝ｅ湪杩愯锛屼笖 <code>MAX_ANTHOR</code> 涓庡熀绔欐暟閲忎竴鑷淬€?/li>
+<li><code>NET_PANID</code> 鏄惁鎵€鏈夎澶囦竴鑷淬€?/li>
+<li>鍩虹珯鍦板潃鏄惁浠?<code>0x0001</code> 杩炵画閰嶇疆銆?/li>
+</ul>
+<h3>12.2 鍙湁鍒濆鍖栦俊鎭紝娌℃湁 <code>mri</code> 鏁版嵁</h3>
+<p>鍙兘鍘熷洜锛?/p>
+<ul>
+<li>鏍囩娌℃湁鎴愬姛鍜屽叏閮ㄥ熀绔欏畬鎴愭祴璺濄€?/li>
+<li><code>0x0001</code> 鍩虹珯娌℃湁鏀跺埌鏍囩鍙戦€佺殑 <code>M</code> 姹囨€诲抚銆?/li>
+<li>鍩虹珯鍧愭爣澶繙銆侀伄鎸′弗閲嶆垨淇″彿寮便€?/li>
+<li>鍩虹珯鍦板潃閰嶇疆閲嶅銆?/li>
+<li>缂栬瘧鏃惰鑹插畯閰嶇疆閿欒锛屼緥濡傚熀绔欏伐绋嬩粛鐒舵槸 <code>TX_NODE</code>銆?/li>
+</ul>
+<h3>12.3 璺濈鏄剧ず <code>0xFFFF</code></h3>
+<p>琛ㄧず璇ヨ矾璺濈鏃犳晥銆傚父瑙佸師鍥狅細</p>
+<ul>
+<li>瀵瑰簲鍦板潃鐨勫熀绔欐湭涓婄數銆?/li>
+<li>鍩虹珯鍦板潃娌℃湁閰嶇疆涓烘湡鏈涘€笺€?/li>
+<li>鏍囩涓庡熀绔欒窛绂诲お杩滄垨閬尅銆?/li>
+<li>UWB 淇￠亾銆丳ANID 鎴栭€熺巼閰嶇疆涓嶄竴鑷淬€?/li>
+</ul>
+<h3>12.4 杩愬姩鐘舵€佷竴鐩存槸 <code>s</code></h3>
+<p>妫€鏌ワ細</p>
+<ul>
+<li><code>bphero_uwb.h</code> 涓槸鍚﹀惎鐢?<code>IMU_ENABLE</code>銆?/li>
+<li>鏍囩鏄惁浣跨敤 <code>STM32F4 PA UWB</code> 宸ョ▼銆?/li>
+<li>MPU9250 鐨勮蒋浠?I2C 寮曡剼 PA8/PB4 鏄惁姝ｅ父銆?/li>
+<li>MPU9250 INT 鏄惁杩炴帴鍒?PB15銆?/li>
+<li>绉诲姩骞呭害鏄惁瓒冲瑙﹀彂 Wake-on-Motion銆?/li>
+</ul>
+<h3>12.5 杩愬姩鐘舵€佷竴鐩存槸 <code>m</code></h3>
+<p>鍙兘鏄?MPU9250 涓柇闃堝€艰繃浣庛€傚綋鍓嶄唬鐮佷腑闃堝€煎湪锛?/p>
+<pre><code>writeByte(MPU9250-&gt;I2C_Addr, WOM_THR, 0x01);</code></pre>
+<p>浣嶇疆锛?code>STM32F4_UWB_PA/Core/Src/mpu9250/MPU9250.c</code></p>
+<p>鍙互閫傚綋澧炲ぇ闃堝€硷紝渚嬪 <code>0x04</code>銆?code>0x08</code>锛屽啀閲嶆柊娴嬭瘯銆?/p>
+<h3>12.6 澶氭爣绛惧畾浣嶄笉绋冲畾</h3>
+<p>寤鸿锛?/p>
+<ul>
+<li>姣忎釜鏍囩浣跨敤涓嶅悓 <code>SHORT_ADDR</code>銆?/li>
+<li>閫傚綋闄嶄綆 <code>MAX_FREQ_HZ</code>銆?/li>
+<li>澧炲ぇ鏍囩涔嬮棿鐨勫彂閫侀敊宄版椂闂淬€?/li>
+<li>濡傛灉涓婁綅鏈鸿嚜宸卞仛澶氭爣绛炬护娉紝鍙寜闇€瑕佸叧闂垨璋冩暣鍩虹珯渚?Kalman 婊ゆ尝銆?/li>
+</ul>
+<h2>13. 鎺ㄨ崘蹇€熶娇鐢ㄦ祦绋?/h2>
+<ol>
+<li>鎵撳紑 <code>BP-UWB_LIB/Src/bphero_uwb.h</code>銆?/li>
+<li>璁剧疆 <code>RX_NODE</code>锛屽垎鍒紪璇戜笅杞?3 涓熀绔欙紝鍦板潃涓?<code>0x0001</code>銆?code>0x0002</code>銆?code>0x0003</code>銆?/li>
+<li>璁剧疆 <code>TX_NODE</code>锛屾爣绛惧湴鍧€璁句负 <code>0x0005</code>锛屽惎鐢?<code>IMU_ENABLE</code>锛岀紪璇戜笅杞?STM32F4 PA UWB 鏍囩銆?/li>
+<li>灏?<code>0x0001</code> 鍩虹珯涓插彛鎺ュ埌 PC锛屾尝鐗圭巼 <code>115200</code>銆?/li>
+<li>鎸夊疄闄呭潗鏍囨憜鏀?3 涓熀绔欍€?/li>
+<li>缁欐墍鏈夎澶囦緵鐢碉紝鍏堢湅鍒濆鍖栦俊鎭槸鍚︽湁 <code>init pass!</code>銆?/li>
+<li>鎵撳紑涓婁綅鏈烘垨涓插彛鍔╂墜锛岀‘璁ゆ湁 <code>mri</code> 鏁版嵁杈撳嚭銆?/li>
+<li>濉啓鍩虹珯鍧愭爣锛屽紑濮嬪畾浣嶆祴璇曘€?/li>
+<li>鑻ヨ窛绂绘暣浣撳亸宸ǔ瀹氾紝杩涜 <code>RX_ANT_DLY</code> 鏍″噯銆?/li>
+</ol>
+<h2>14. 瀹氫綅涓婁綅鏈烘搷浣?/h2>
+<p>瀹氫綅娴嬭瘯鏃讹紝鎵撳紑瀹氫綅涓婁綅鏈猴紝閫夋嫨 <code>0x0001</code> 鍩虹珯涓插彛锛屽苟濉啓鍩虹珯鍧愭爣銆傚潗鏍囧繀椤讳笌瀹為檯鎽嗘斁涓€鑷淬€?/p>
+<figure><img alt="瀹氫綅涓婁綅鏈虹▼搴忎綅缃? src="./images/uwb-manual/bp_twr30_242.png"><figcaption>瀹氫綅涓婁綅鏈虹▼搴忎綅缃?/figcaption></figure>
+<p>鍦ㄤ笂浣嶆満涓～鍐欏熀绔欏潗鏍囥€佽窛绂诲弬鏁帮紝鐐瑰嚮杩炴帴鍚庡嵆鍙樉绀烘爣绛句綅缃€傚缓璁厛璁╂爣绛惧湪鍩虹珯鍖呭洿鍖哄煙鍐呯紦鎱㈢Щ鍔紝纭杞ㄨ抗鏄惁绋冲畾銆?/p>
+<figure><img alt="瀹氫綅涓婁綅鏈哄弬鏁伴厤缃? src="./images/uwb-manual/bp_twr30_244.png"><figcaption>瀹氫綅涓婁綅鏈哄弬鏁伴厤缃?/figcaption></figure>
+<h2>15. 婧愮爜涓庢枃妗ｅ搴斿叧绯?/h2>
+<table><thead><tr><th>鎵嬪唽鍐呭</th><th>婧愮爜浣嶇疆</th></tr></thead><tbody>
+<tr><td>瑙掕壊銆佸湴鍧€銆佸熀绔欐暟閲忋€丳ANID</td><td><code>BP-UWB_LIB/Src/bphero_uwb.h</code></td></tr>
+<tr><td>UWB Channel 2銆?10 kbps</td><td><code>BP-UWB_LIB/Src/bphero_uwb.c</code></td></tr>
+<tr><td>鏍囩杞鍩虹珯</td><td><code>BP-UWB_LIB/Src/tx_main.c</code></td></tr>
+<tr><td><code>mri</code> 鏁版嵁鎵撳寘</td><td><code>BP-UWB_LIB/Src/tx_main.c</code></td></tr>
+<tr><td>鍩虹珯璺濈璁＄畻</td><td><code>BP-UWB_LIB/Src/rx_main.c</code></td></tr>
+<tr><td>鍩虹珯涓插彛杞彂</td><td><code>BP-UWB_LIB/Src/rx_main.c</code></td></tr>
+<tr><td>MPU9250 鍒濆鍖?/td><td><code>STM32F4_UWB_PA/Core/Src/main.c</code></td></tr>
+<tr><td>MPU9250 杩愬姩妫€娴?/td><td><code>STM32F4_UWB_PA/Core/Src/mpu9250/MPU9250.c</code></td></tr>
+<tr><td>F4 鏍囩寮曡剼瀹氫箟</td><td><code>STM32F4_UWB_PA/Core/Inc/main.h</code></td></tr>
+<tr><td>F1 鍩虹珯寮曡剼瀹氫箟</td><td><code>STM32F1_UWB/Core/Inc/main.h</code></td></tr>
+</tbody></table>
+</body></html>
+
+
+

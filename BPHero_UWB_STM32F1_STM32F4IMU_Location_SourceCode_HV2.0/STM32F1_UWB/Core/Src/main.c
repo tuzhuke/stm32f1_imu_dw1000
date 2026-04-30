@@ -1,4 +1,4 @@
-ï»¿/* USER CODE BEGIN Header */
+/* USER CODE BEGIN Header */
 /**
   ******************************************************************************
   * @file           : main.c
@@ -26,6 +26,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include <stdio.h>
 #include "bphero_uwb.h"
 /* USER CODE END Includes */
 
@@ -211,11 +212,11 @@ int main(void)
     {
 
 #ifdef RX_NODE
-        rx_main();//åŸºç«™åº”ç”¨å±‚å¤„ç†ä¸»å‡½æ•°
+        rx_main();//»ùÕ¾Ó¦ÓÃ²ã´¦ÀíÖ÷º¯Êı
 #endif
 
 #ifdef TX_NODE
-        tx_main();//æ ‡ç­¾åº”ç”¨å±‚å¤„ç†ä¸»å‡½æ•°
+        tx_main();//±êÇ©Ó¦ÓÃ²ã´¦ÀíÖ÷º¯Êı
 #endif
 //        HAL_Delay(500);
 //        HAL_GPIO_TogglePin(GPIOA, GPIO_PIN_0|GPIO_PIN_1|GPIO_PIN_2|GPIO_PIN_3);

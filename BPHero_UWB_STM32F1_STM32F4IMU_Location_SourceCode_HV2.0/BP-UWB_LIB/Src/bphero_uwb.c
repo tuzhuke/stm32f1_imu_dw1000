@@ -1,5 +1,6 @@
 #include "bphero_uwb.h"
 #include "port.h"
+#include <stdio.h>
 #include <math.h>
 /* Includes ------------------------------------------------------------------*/
 #include "spi.h"

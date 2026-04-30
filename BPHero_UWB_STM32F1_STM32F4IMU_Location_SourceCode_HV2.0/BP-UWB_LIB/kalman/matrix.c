@@ -268,13 +268,13 @@ unsigned char Gauss_Jordan(float *a, unsigned char n)
     float d,p;
     
     for (k=0; k<=n-1; k++)
-      { d=0.0;
+      { d=0.0f;
         for (i=k; i<=n-1; i++)
         for (j=k; j<=n-1; j++)
           { l=i*n+j; p=fabs(a[l]);
             if (p>d) { d=p; is[k]=i; js[k]=j;}
           }
-        if (d+1.0==1.0)
+        if (d+1.0f==1.0f)
           {
             return(0);
           }
@@ -289,7 +289,7 @@ unsigned char Gauss_Jordan(float *a, unsigned char n)
               p=a[u]; a[u]=a[v]; a[v]=p;
             }
         l=k*n+k;
-        a[l]=1.0/a[l];
+        a[l]=1.0f/a[l];
         for (j=0; j<=n-1; j++)
           if (j!=k)
             { u=k*n+j; a[u]=a[u]*a[l];}

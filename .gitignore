@@ -55,6 +55,11 @@ JLinkSettings.ini
 # Generated logs
 **/.vscode/*.log
 
+# Build directories
+build/
+**/build/
+
 # Archives and packaged outputs
+/*.rar
 *.rar
 测试HEX/

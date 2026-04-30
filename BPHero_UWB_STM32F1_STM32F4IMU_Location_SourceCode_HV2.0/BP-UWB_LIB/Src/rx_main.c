@@ -1,4 +1,4 @@
-ï»¿/* Includes ------------------------------------------------------------------*/
+/* Includes ------------------------------------------------------------------*/
 #include <stdio.h>
 #include "deca_device_api.h"
 #include "deca_regs.h"
@@ -16,10 +16,10 @@
 
 //static void Handle_TimeStamp(void);
 /*******************************************************************************************************************/
-//TWRè¿‡ç¨‹ä¸­ç”¨åˆ°çš„6ä¸ªæ—¶é—´æˆ³ï¼ŒRX TX NODEä¸€å…±ç”¨åˆ°6ä¸ªï¼Œè¿™é‡Œç”¨staticå®šä¹‰ï¼Œæ”¾ç½®å’Œtx_main.cå†²çª
-//ï¼ï¼ï¼TWR å®šä½åŸç†è¯´æ˜ï¼Œè¯·å‚è§51uwb.cnè§†é¢‘è®²è§£ï¼ï¼ï¼
-//è§†é¢‘1 ï¼š https://www.bilibili.com/video/BV1jt4y1y7v8/
-//è§†é¢‘2 ï¼š https://www.bilibili.com/video/BV1GT4y1J7Ky/
+//TWR¹ı³ÌÖĞÓÃµ½µÄ6¸öÊ±¼ä´Á£¬RX TX NODEÒ»¹²ÓÃµ½6¸ö£¬ÕâÀïÓÃstatic¶¨Òå£¬·ÅÖÃºÍtx_main.c³åÍ»
+//£¡£¡£¡TWR ¶¨Î»Ô­ÀíËµÃ÷£¬Çë²Î¼û51uwb.cnÊÓÆµ½²½â£¡£¡£¡
+//ÊÓÆµ1 £º https://www.bilibili.com/video/BV1jt4y1y7v8/
+//ÊÓÆµ2 £º https://www.bilibili.com/video/BV1GT4y1J7Ky/
 static uint64 poll_rx_ts;
 static uint64 resp_tx_ts;
 static uint64 final_rx_ts;
@@ -35,82 +35,83 @@ static double distance_temp = 0;
 static double distance[256] = {0};
 extern dwt_config_t config;
 /*******************************************************************************
-* å‡½æ•°å  : Simple_Rx_Callback
-* æè¿°    : RX èŠ‚ç‚¹DW1000 ä¸­æ–­å›è°ƒå‡½æ•°
-* è¾“å…¥    : æ— 
-* è¾“å‡º    : æ— 
-* è¿”å›å€¼  : æ— 
-* è¯´æ˜    : å½“èŠ‚ç‚¹DW1000æ”¶åˆ°ä¿¡æ¯åä¼šè§¦å‘ä¸­æ–­è°ƒç”¨åˆ°è¿™ä¸ªå‡½æ•°
+* º¯ÊıÃû  : Simple_Rx_Callback
+* ÃèÊö    : RX ½ÚµãDW1000 ÖĞ¶Ï»Øµ÷º¯Êı
+* ÊäÈë    : ÎŞ
+* Êä³ö    : ÎŞ
+* ·µ»ØÖµ  : ÎŞ
+* ËµÃ÷    : µ±½ÚµãDW1000ÊÕµ½ĞÅÏ¢ºó»á´¥·¢ÖĞ¶Ïµ÷ÓÃµ½Õâ¸öº¯Êı
 *******************************************************************************/
 void Simple_Rx_Callback()
 {
     uint32 status_reg = 0,i=0;
-    //è®¡ç®—è·ç¦»çš„ä¸­é—´å˜é‡
+    //¼ÆËã¾àÀëµÄÖĞ¼ä±äÁ¿
     uint32 poll_tx_ts, resp_rx_ts, final_tx_ts;
     uint32 poll_rx_ts_32, resp_tx_ts_32, final_rx_ts_32;
     double Ra, Rb, Da, Db;
     int64 tof_dtu;
-    //æ¸…ç©ºæ¥æ”¶buffer
+    int temp = 0;
+    //Çå¿Õ½ÓÊÕbuffer
     for (i = 0 ; i < FRAME_LEN_MAX; i++ )
     {
         rx_buffer[i] = '\0';
     }
-    //é€šè¿‡å¸§è¿‡æ»¤åŠŸèƒ½ï¼Œé…ç½®UWBä¸æ¥æ”¶ä»»ä½•æ•°æ®ï¼Œç›¸å½“äºå…³é—­æ¥æ”¶
+    //Í¨¹ıÖ¡¹ıÂË¹¦ÄÜ£¬ÅäÖÃUWB²»½ÓÊÕÈÎºÎÊı¾İ£¬Ïàµ±ÓÚ¹Ø±Õ½ÓÊÕ
     dwt_enableframefilter(DWT_FF_NOTYPE_EN);//disable recevie
-    //è¯»å–UWBçŠ¶æ€å¯„å­˜å™¨
+    //¶ÁÈ¡UWB×´Ì¬¼Ä´æÆ÷
     status_reg = dwt_read32bitreg(SYS_STATUS_ID);
-    //åˆ¤æ–­æ˜¯å¦æœ‰å®Œæ•´æ•°æ®æ¥æ”¶å®Œæ¯•
+    //ÅĞ¶ÏÊÇ·ñÓĞÍêÕûÊı¾İ½ÓÊÕÍê±Ï
     if (status_reg & SYS_STATUS_RXFCG)
     {
-        //è¯»å–æ¥æ”¶åˆ°çš„æ•°æ®é•¿åº¦
+        //¶ÁÈ¡½ÓÊÕµ½µÄÊı¾İ³¤¶È
         frame_len = dwt_read32bitreg(RX_FINFO_ID) & RX_FINFO_RXFL_MASK_1023;
-        //å¦‚æœæ•°æ®é•¿åº¦å°äºæœ€å¤§å€¼ï¼Œè®¤ä¸ºæ˜¯åˆç†çš„
+        //Èç¹ûÊı¾İ³¤¶ÈĞ¡ÓÚ×î´óÖµ£¬ÈÏÎªÊÇºÏÀíµÄ
         if (frame_len <= FRAME_LEN_MAX)
         {
-            //è¯»å–æ¥æ”¶åˆ°çš„æ•°æ®
+            //¶ÁÈ¡½ÓÊÕµ½µÄÊı¾İ
             dwt_readrxdata(rx_buffer, frame_len, 0);
-            //å°†æ•°æ®å¼ºåˆ¶è½¬æ¢æˆçº¦å®šæ ¼å¼
+            //½«Êı¾İÇ¿ÖÆ×ª»»³ÉÔ¼¶¨¸ñÊ½
             msg_f = (srd_msg_dsss*)rx_buffer;
-            //æå–å‘é€è¯¥æ•°æ®çš„çŸ­åœ°å€ï¼Œå¹¶èµ‹å€¼åˆ°å°†è¦å‘é€ä¿¡æ¯çš„ç›®æ ‡åœ°å€
-            //å“ªé‡Œæ¥çš„ä¿¡æ¯ï¼Œåé¢å›å¤ç»™è°
+            //ÌáÈ¡·¢ËÍ¸ÃÊı¾İµÄ¶ÌµØÖ·£¬²¢¸³Öµµ½½«Òª·¢ËÍĞÅÏ¢µÄÄ¿±êµØÖ·
+            //ÄÄÀïÀ´µÄĞÅÏ¢£¬ºóÃæ»Ø¸´¸øË­
             msg_f_send.destAddr[0] = msg_f->sourceAddr[0];
             msg_f_send.destAddr[1] = msg_f->sourceAddr[1];
-            //æå–sequence Num
+            //ÌáÈ¡sequence Num
             msg_f_send.seqNum = msg_f->seqNum;
-            //å› ä¸ºæˆ‘ä»¬TWRäº¤äº’åªç”¨åˆ°ç¬¬ä¸€ä¸ªæ•°æ®ï¼Œæ‰€ä»¥è¿™é‡Œåªåˆ¤æ–­ç¬¬ä¸€ä¸ªæ•°æ®å°±å¯ä»¥
+            //ÒòÎªÎÒÃÇTWR½»»¥Ö»ÓÃµ½µÚÒ»¸öÊı¾İ£¬ËùÒÔÕâÀïÖ»ÅĞ¶ÏµÚÒ»¸öÊı¾İ¾Í¿ÉÒÔ
             switch(msg_f->messageData[0])
             {
-            case 'P'://å­—ç¬¦Pæ˜¯rxèŠ‚ç‚¹txèŠ‚ç‚¹POLLä¿¡æ¯
-                //ä¿å­˜æ¥æ”¶åˆ°è¿™ä¸ªä¿¡æ¯çš„æ—¶é—´æˆ³
+            case 'P'://×Ö·ûPÊÇrx½Úµãtx½ÚµãPOLLĞÅÏ¢
+                //±£´æ½ÓÊÕµ½Õâ¸öĞÅÏ¢µÄÊ±¼ä´Á
                 msg_f_send.messageData[0]='A';//Poll ack message
-                //å°†ä¸Šæ¬¡æµ‹è·ä¿¡æ¯æ‰“åŒ…å‘é€
-                int temp = (int)(distance[msg_f_send.destAddr[0]]*100);//convert m to cm
+                //½«ÉÏ´Î²â¾àĞÅÏ¢´ò°ü·¢ËÍ
+                temp = (int)(distance[msg_f_send.destAddr[0]]*100);//convert m to cm
                 msg_f_send.messageData[1]=temp/100;
                 msg_f_send.messageData[2]=temp%100;
-                //å°†è¦å‘é€çš„æ•°æ®å†™å…¥åˆ°UWBå¯„å­˜å™¨å†…
+                //½«Òª·¢ËÍµÄÊı¾İĞ´Èëµ½UWB¼Ä´æÆ÷ÄÚ
                 dwt_writetxdata(14, (uint8 *)&msg_f_send, 0) ; // write the frame data
-                //å‘ŠçŸ¥UWBå‘é€æ•°æ®åç§»ä¸º0
+                //¸æÖªUWB·¢ËÍÊı¾İÆ«ÒÆÎª0
                 dwt_writetxfctrl(14, 0);
-                //å¯åŠ¨ç«‹å³å‘é€
+                //Æô¶¯Á¢¼´·¢ËÍ
                 dwt_starttx(DWT_START_TX_IMMEDIATE);
-                //ç­‰å¾…å‘é€å®Œæˆ
+                //µÈ´ı·¢ËÍÍê³É
                 //MUST WAIT!!!!!
                 while (!(dwt_read32bitreg(SYS_STATUS_ID) & SYS_STATUS_TXFRS))
                 { };
-                dwt_write32bitreg(SYS_STATUS_ID, SYS_STATUS_TXFRS);//æ¸…é™¤å‘é€å®Œæˆæ ‡å¿—
-                poll_rx_ts = get_rx_timestamp_u64();//è¯»å–æ¥æ”¶åˆ°è¯¥ä¿¡æ¯çš„æ—¶é—´æˆ³
+                dwt_write32bitreg(SYS_STATUS_ID, SYS_STATUS_TXFRS);//Çå³ı·¢ËÍÍê³É±êÖ¾
+                poll_rx_ts = get_rx_timestamp_u64();//¶ÁÈ¡½ÓÊÕµ½¸ÃĞÅÏ¢µÄÊ±¼ä´Á
                 break;
 
-            case 'F'://å­—ç¬¦Fæ˜¯rxèŠ‚ç‚¹txèŠ‚ç‚¹Finalä¿¡æ¯
-                //ä¿å­˜å‘é€Aä¿¡æ¯çš„æ—¶é—´æˆ³
+            case 'F'://×Ö·ûFÊÇrx½Úµãtx½ÚµãFinalĞÅÏ¢
+                //±£´æ·¢ËÍAĞÅÏ¢µÄÊ±¼ä´Á
                 resp_tx_ts = get_tx_timestamp_u64();
-                //ä¿å­˜æ¥æ”¶â€˜F'ä¿¡æ¯çš„æ—¶é—´æˆ³
+                //±£´æ½ÓÊÕ¡®F'ĞÅÏ¢µÄÊ±¼ä´Á
                 final_rx_ts = get_rx_timestamp_u64();
-                //æå–æ•°æ®åŒ…è½½è·ä¸­æ—¶é—´æˆ³ä¿¡æ¯
+                //ÌáÈ¡Êı¾İ°üÔØºÉÖĞÊ±¼ä´ÁĞÅÏ¢
                 final_msg_get_ts(&msg_f->messageData[FINAL_MSG_POLL_TX_TS_IDX], &poll_tx_ts);
                 final_msg_get_ts(&msg_f->messageData[FINAL_MSG_RESP_RX_TS_IDX], &resp_rx_ts);
                 final_msg_get_ts(&msg_f->messageData[FINAL_MSG_FINAL_TX_TS_IDX], &final_tx_ts);
-                //æ ¹æ®TWRç®—æ³•è®¡ç®—è·ç¦»ï¼Œè¿™ä¸ªéƒ¨åˆ†å¯ä»¥å‚è€ƒ51uwb.cnçš„è§†é¢‘è®²è§£è¯´æ˜
+                //¸ù¾İTWRËã·¨¼ÆËã¾àÀë£¬Õâ¸ö²¿·Ö¿ÉÒÔ²Î¿¼51uwb.cnµÄÊÓÆµ½²½âËµÃ÷
                 poll_rx_ts_32 = (uint32)poll_rx_ts;
                 resp_tx_ts_32 = (uint32)resp_tx_ts;
                 final_rx_ts_32 = (uint32)final_rx_ts;
@@ -122,25 +123,25 @@ void Simple_Rx_Callback()
 
                 tof = tof_dtu * DWT_TIME_UNITS;
                 distance_temp = tof * SPEED_OF_LIGHT;
-                //è·ç¦»å‡å»çŸ«æ­£ç³»æ•°
-                //å®˜æ–¹æä¾›çš„æ ¡æ­£å‚è€ƒï¼Œå¯ä»¥æ ¹æ®å®é™…æƒ…å†µç•¥å¾®ä¿®æ”¹
-                //å¦‚æœæµ‹å¾—è·ç¦»å’Œå®é™…è·ç¦»æœ‰è¾ƒå¤§å·®å¼‚ï¼Œä½†æ˜¯æµ‹å¾—è·ç¦»è¾ƒç¨³å®šï¼Œé¦–å…ˆè€ƒè™‘å¤©çº¿å»¶æ—¶æ ¡æ­£
-                //å¤©çº¿å»¶æ—¶æ ¡æ­£å‚è€ƒè§†é¢‘https://www.bilibili.com/video/bv1154y1q7Qp
+                //¾àÀë¼õÈ¥½ÃÕıÏµÊı
+                //¹Ù·½Ìá¹©µÄĞ£Õı²Î¿¼£¬¿ÉÒÔ¸ù¾İÊµ¼ÊÇé¿öÂÔÎ¢ĞŞ¸Ä
+                //Èç¹û²âµÃ¾àÀëºÍÊµ¼Ê¾àÀëÓĞ½Ï´ó²îÒì£¬µ«ÊÇ²âµÃ¾àÀë½ÏÎÈ¶¨£¬Ê×ÏÈ¿¼ÂÇÌìÏßÑÓÊ±Ğ£Õı
+                //ÌìÏßÑÓÊ±Ğ£Õı²Î¿¼ÊÓÆµhttps://www.bilibili.com/video/bv1154y1q7Qp
                 distance[msg_f_send.destAddr[0]] = distance_temp - dwt_getrangebias(config.chan,(float)distance_temp, config.prf);
-                //å¯¹è·ç¦»ä¿¡æ¯è¿›è¡Œkalmanæ»¤æ³¢å¤„ç†
+                //¶Ô¾àÀëĞÅÏ¢½øĞĞkalmanÂË²¨´¦Àí
                 distance[msg_f_send.destAddr[0]] = KalManById(msg_f_send.destAddr[0], (float)distance[msg_f_send.destAddr[0]]);
                 break;
-            //æ ‡ç­¾å‘é€çš„ä¸‰ä¸ªè·ç¦»ä¿¡æ¯-->åªæœ‰åœ°å€ä¸º0x0001çš„åŸºç«™æ‰ä¼šæ”¶åˆ°è¿™ä¸ªä¿¡æ¯
+            //±êÇ©·¢ËÍµÄÈı¸ö¾àÀëĞÅÏ¢-->Ö»ÓĞµØÖ·Îª0x0001µÄ»ùÕ¾²Å»áÊÕµ½Õâ¸öĞÅÏ¢
             case 'M':
-                //å°†æ”¶åˆ°çš„è·ç¦»ä¿¡æ¯é€šè¿‡ä¸²å£å‘é€ç»™ç”µè„‘ä¸Šä½æœº
-                //è¿™é‡Œå‘é€é•¿åº¦ä¸º16å­—èŠ‚ï¼Œå¦‚æœè‡ªå·±æ›´æ”¹é€šä¿¡åè®®ï¼Œè®°å¾—ä¿®æ”¹è¿™ä¸ªé•¿åº¦
+                //½«ÊÕµ½µÄ¾àÀëĞÅÏ¢Í¨¹ı´®¿Ú·¢ËÍ¸øµçÄÔÉÏÎ»»ú
+                //ÕâÀï·¢ËÍ³¤¶ÈÎª16×Ö½Ú£¬Èç¹û×Ô¼º¸ü¸ÄÍ¨ĞÅĞ­Òé£¬¼ÇµÃĞŞ¸ÄÕâ¸ö³¤¶È
 //										USART_puts(&msg_f->messageData[1],16);
                 HAL_UART_Transmit(&UWB_USART, (uint8_t *)&msg_f->messageData[1], 18, 0xFFFF);
                 break;
-           //æ ‡ç­¾å‘é€çš„è·Ÿéšå°è½¦æ§åˆ¶ä¿¡æ¯-->åªæœ‰åœ°å€ä¸º0x0001çš„åŸºç«™æ‰ä¼šæ”¶åˆ°è¿™ä¸ªä¿¡æ¯
+           //±êÇ©·¢ËÍµÄ¸úËæĞ¡³µ¿ØÖÆĞÅÏ¢-->Ö»ÓĞµØÖ·Îª0x0001µÄ»ùÕ¾²Å»áÊÕµ½Õâ¸öĞÅÏ¢
             case 'C':
-                //å°†æ”¶åˆ°çš„è·ç¦»ä¿¡æ¯é€šè¿‡ä¸²å£å‘é€ç»™å°è½¦çš„ä¸»æ§
-                //è¿™é‡Œå‘é€é•¿åº¦ä¸º1å­—èŠ‚ï¼Œå¦‚æœè‡ªå·±æ›´æ”¹é€šä¿¡åè®®ï¼Œè®°å¾—ä¿®æ”¹è¿™ä¸ªé•¿åº¦
+                //½«ÊÕµ½µÄ¾àÀëĞÅÏ¢Í¨¹ı´®¿Ú·¢ËÍ¸øĞ¡³µµÄÖ÷¿Ø
+                //ÕâÀï·¢ËÍ³¤¶ÈÎª1×Ö½Ú£¬Èç¹û×Ô¼º¸ü¸ÄÍ¨ĞÅĞ­Òé£¬¼ÇµÃĞŞ¸ÄÕâ¸ö³¤¶È
 								//	USART_puts(&msg_f->messageData[1],16);
                 HAL_UART_Transmit(&UWB_USART, (uint8_t *)&msg_f->messageData[1], 1, 0xFFFF);
                 break;
@@ -148,17 +149,17 @@ void Simple_Rx_Callback()
                 break;
             }
         }
-        dwt_write32bitreg(SYS_STATUS_ID, (SYS_STATUS_RXFCG | SYS_STATUS_ALL_RX_ERR));//æ¸…ç†æ¥æ”¶æ ‡è¯†
-        dwt_enableframefilter(DWT_FF_DATA_EN);//ä½¿èƒ½å¸§è¿‡æ»¤åŠŸèƒ½
-        dwt_setrxtimeout(0);//è®¾å®štimeoutï¼Œå€¼ä¸º0è¡¨ç¤ºä¸€ç›´ç­‰å¾…æ¥æ”¶ä¸ä¼štimeout
-        dwt_rxenable(0);//å¼€å¯DW1000æ¥æ”¶å™¨
+        dwt_write32bitreg(SYS_STATUS_ID, (SYS_STATUS_RXFCG | SYS_STATUS_ALL_RX_ERR));//ÇåÀí½ÓÊÕ±êÊ¶
+        dwt_enableframefilter(DWT_FF_DATA_EN);//Ê¹ÄÜÖ¡¹ıÂË¹¦ÄÜ
+        dwt_setrxtimeout(0);//Éè¶¨timeout£¬ÖµÎª0±íÊ¾Ò»Ö±µÈ´ı½ÓÊÕ²»»átimeout
+        dwt_rxenable(0);//¿ªÆôDW1000½ÓÊÕÆ÷
     }
     else
     {
-        dwt_write32bitreg(SYS_STATUS_ID, (SYS_STATUS_RXFCG | SYS_STATUS_ALL_RX_ERR));//æ¸…ç†æ¥æ”¶æ ‡è¯†
-        dwt_enableframefilter(DWT_FF_DATA_EN);//ä½¿èƒ½å¸§è¿‡æ»¤åŠŸèƒ½
-        dwt_setrxtimeout(0);//è®¾å®štimeoutï¼Œå€¼ä¸º0è¡¨ç¤ºä¸€ç›´ç­‰å¾…æ¥æ”¶ä¸ä¼štimeout
-        dwt_rxenable(0);//å¼€å¯DW1000æ¥æ”¶å™¨
+        dwt_write32bitreg(SYS_STATUS_ID, (SYS_STATUS_RXFCG | SYS_STATUS_ALL_RX_ERR));//ÇåÀí½ÓÊÕ±êÊ¶
+        dwt_enableframefilter(DWT_FF_DATA_EN);//Ê¹ÄÜÖ¡¹ıÂË¹¦ÄÜ
+        dwt_setrxtimeout(0);//Éè¶¨timeout£¬ÖµÎª0±íÊ¾Ò»Ö±µÈ´ı½ÓÊÕ²»»átimeout
+        dwt_rxenable(0);//¿ªÆôDW1000½ÓÊÕÆ÷
     }
 }
 
@@ -176,14 +177,14 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 
 #include "main.h"
 /*******************************************************************************
-* å‡½æ•°å  : rx_main
-* æè¿°    : åŸºç«™ä¸»å‡½æ•°
-* è¾“å…¥    : æ— 
-* è¾“å‡º    : æ— 
-* è¿”å›å€¼  : æ— 
-* è¯´æ˜    : 1ä¸»è¦é€šè¿‡æ¶²æ™¶æ˜¾ç¤ºä¿¡æ¯
-						2æ³¨å†Œå›è°ƒå‡½æ•°
-						3ä½¿ç”¨å®šæ—¶å™¨å‘¨æœŸæ€§å‘é€ä¿¡æ¯
+* º¯ÊıÃû  : rx_main
+* ÃèÊö    : »ùÕ¾Ö÷º¯Êı
+* ÊäÈë    : ÎŞ
+* Êä³ö    : ÎŞ
+* ·µ»ØÖµ  : ÎŞ
+* ËµÃ÷    : 1Ö÷ÒªÍ¨¹ıÒº¾§ÏÔÊ¾ĞÅÏ¢
+						2×¢²á»Øµ÷º¯Êı
+						3Ê¹ÓÃ¶¨Ê±Æ÷ÖÜÆÚĞÔ·¢ËÍĞÅÏ¢
 *******************************************************************************/
 int rx_main(void)
 {
@@ -193,19 +194,18 @@ int rx_main(void)
     OLED_ShowString(0,4,"    Rx Node ");
 #endif
     dwt_setrxtimeout(0);
-    //å¯åŠ¨æ¥æ”¶
-    //Step1:å¯åŠ¨å¸§è¿‡æ»¤åŠŸèƒ½ --> åªæ¥æ”¶æ•°æ®åŒ…ï¼Œæ›´å¤šå¸§è¿‡æ»¤åŠŸèƒ½ç›¸å…³å†…å®¹å¯ä»¥å‚è€ƒ51uwb.cn
+    //Æô¶¯½ÓÊÕ
+    //Step1:Æô¶¯Ö¡¹ıÂË¹¦ÄÜ --> Ö»½ÓÊÕÊı¾İ°ü£¬¸ü¶àÖ¡¹ıÂË¹¦ÄÜÏà¹ØÄÚÈİ¿ÉÒÔ²Î¿¼51uwb.cn
     dwt_enableframefilter(DWT_FF_DATA_EN);
-    //Step2:è®¾å®šæ¥æ”¶å»¶æ—¶ï¼Œtimeoutå‚æ•°ä¸º0è¡¨ç¤ºä¸€ç›´å¤„äºæ¥æ”¶çŠ¶æ€
+    //Step2:Éè¶¨½ÓÊÕÑÓÊ±£¬timeout²ÎÊıÎª0±íÊ¾Ò»Ö±´¦ÓÚ½ÓÊÕ×´Ì¬
     dwt_setrxtimeout(0);
-    //Step3:ç«‹é©¬å¯åŠ¨æ¥æ”¶ï¼Œè¿™ä¸ªå‡½æ•°é‡Œçš„å‚æ•°å¯ä»¥è®¾ç½®å»¶æ—¶æ¥æ”¶ï¼Œå¯ä»¥ä¼˜åŒ–ï¼Œè®©æ¥æ”¶æœºè¿‡æ®µæ—¶é—´å¯åŠ¨ï¼Œå‡å°‘èƒ½é‡æŸè€—
+    //Step3:Á¢ÂíÆô¶¯½ÓÊÕ£¬Õâ¸öº¯ÊıÀïµÄ²ÎÊı¿ÉÒÔÉèÖÃÑÓÊ±½ÓÊÕ£¬¿ÉÒÔÓÅ»¯£¬ÈÃ½ÓÊÕ»ú¹ı¶ÎÊ±¼äÆô¶¯£¬¼õÉÙÄÜÁ¿ËğºÄ
     dwt_rxenable(0);
-    //ä¸ºæ¯ä¸ªæ ‡ç­¾åœ°å€åˆ†åˆ«åˆå§‹åŒ–ç‹¬ç«‹æ»¤æ³¢å™¨ï¼Œé¿å…å¤šæ ‡ç­¾å…±äº«å†å²çŠ¶æ€
+    //ÎªÃ¿¸ö±êÇ©µØÖ··Ö±ğ³õÊ¼»¯¶ÀÁ¢ÂË²¨Æ÷£¬±ÜÃâ¶à±êÇ©¹²ÏíÀúÊ·×´Ì¬
     KalMan_Init();
     while (1)
     {
     }
-    return true;
 }
 
 #ifdef  USE_FULL_ASSERT

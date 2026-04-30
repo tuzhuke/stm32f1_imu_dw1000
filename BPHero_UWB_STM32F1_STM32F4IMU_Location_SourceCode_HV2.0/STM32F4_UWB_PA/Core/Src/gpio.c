@@ -89,6 +89,7 @@ void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 2 */
+#include <stdio.h>
 #include "deca_device_api.h"
 #include "deca_regs.h"
 #include "usart.h"

@@ -31,7 +31,7 @@ void mpu9250_test(void)
     while (1)
     {
         MPU9250_ReadAcc(&mpu9250);
-        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_7, !GPIO_PIN_SET); //PB7 = 1 LED_ON
+        HAL_GPIO_WritePin(GPIOB, GPIO_PIN_7, GPIO_PIN_RESET); //PB7 = 1 LED_ON
 	
         printf("acc.x = %0.2f acc.y = %0.2f acc.z= %0.2f ",mpu9250.acc[0],mpu9250.acc[1],mpu9250.acc[2]);
 		HAL_Delay(300);

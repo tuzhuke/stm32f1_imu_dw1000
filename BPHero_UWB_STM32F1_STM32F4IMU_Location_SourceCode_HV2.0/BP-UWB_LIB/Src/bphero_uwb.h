@@ -76,5 +76,8 @@ extern uint16 frame_len ;
 extern void BPhero_UWB_Message_Init(void);
 extern void BPhero_UWB_Init(void);//dwm1000 init related
 extern float dwGetReceivePower(void);
-
+extern void Simple_Rx_Callback(void);
+extern void Tx_Simple_Rx_Callback(void);
+extern int rx_main(void);
+extern int tx_main(void);
 #endif
